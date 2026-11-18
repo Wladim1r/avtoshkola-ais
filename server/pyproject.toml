@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=80"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "avtoshkola-backend"
+version = "0.1.0"
+requires-python = ">=3.14"
+dependencies = [
+    "fastapi>=0.121,<1",
+    "uvicorn>=0.38,<1",
+    "sqlalchemy>=2.0.44,<2.1",
+    "alembic>=1.17,<2",
+    "psycopg[binary]>=3.2.12,<4",
+    "pydantic-settings>=2.11,<3",
+    "bcrypt>=5,<6",
+    "boto3>=1.40,<2",
+    "docxtpl>=0.20,<1",
+    "python-multipart>=0.0.20,<1",
+    "pyyaml>=6,<7",
+    "prometheus-client>=0.23,<1",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8.4,<10", "pytest-cov>=7,<8", "httpx>=0.28,<1", "ruff>=0.14,<1", "mypy>=1.18,<2", "types-PyYAML", "types-docutils"]
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.mypy]
+python_version = "3.14"
+ignore_missing_imports = true
+check_untyped_defs = true
+disable_error_code = ["import-untyped"]
