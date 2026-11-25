@@ -1,0 +1,48 @@
+services:
+  prometheus:
+    image: prom/prometheus:v3.7.3
+    profiles: [monitoring]
+    volumes:
+      - ./deploy/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - metrics:/prometheus
+    restart: unless-stopped
+
+  loki:
+    image: grafana/loki:3.6.1
+    profiles: [monitoring]
+    command: -config.file=/etc/loki/local-config.yaml
+    volumes:
+      - ./deploy/monitoring/loki.yml:/etc/loki/local-config.yaml:ro
+      - logs:/loki
+    restart: unless-stopped
+
+  alloy:
+    image: grafana/alloy:v1.11.3
+    profiles: [monitoring]
+    command: run /etc/alloy/config.alloy
+    volumes:
+      - ./deploy/monitoring/config.alloy:/etc/alloy/config.alloy:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - log-positions:/var/lib/alloy
+    depends_on: [loki]
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:12.3.0
+    profiles: [monitoring]
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:?Set GRAFANA_PASSWORD}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - ./deploy/monitoring/datasources.yml:/etc/grafana/provisioning/datasources/school.yml:ro
+      - dashboards:/var/lib/grafana
+    ports:
+      - 127.0.0.1:3000:3000
+    depends_on: [prometheus, loki]
+    restart: unless-stopped
+
+volumes:
+  metrics:
+  logs:
+  log-positions:
+  dashboards:
