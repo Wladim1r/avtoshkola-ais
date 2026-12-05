@@ -1,0 +1,26 @@
+image: docker:29-cli
+
+services:
+  - docker:29-dind
+
+variables:
+  DOCKER_HOST: tcp://docker:2375
+  DOCKER_TLS_CERTDIR: ""
+
+stages:
+  - test
+  - build
+
+backend-tests:
+  stage: test
+  before_script:
+    - cp .env.example .env
+  script:
+    - docker compose -p school-test -f compose.yml -f compose.test.yml run --build --rm tests sh -c 'ruff check app tests && mypy app && pytest --cov=app --cov-fail-under=50 && alembic downgrade base && alembic upgrade head'
+  after_script:
+    - docker compose -p school-test -f compose.yml -f compose.test.yml down -v
+
+backend-image:
+  stage: build
+  script:
+    - docker build --target runtime -f server/Dockerfile -t avtoshkola-backend:$CI_COMMIT_SHORT_SHA .

@@ -1,0 +1,37 @@
+services:
+  db:
+    command:
+      - postgres
+      - -c
+      - shared_preload_libraries=pg_cron
+      - -c
+      - cron.database_name=school
+      - -c
+      - cron.timezone=Europe/Moscow
+      - -c
+      - archive_mode=off
+
+  s3:
+    ports: !reset []
+
+  tests:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+      target: test
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://school:${POSTGRES_PASSWORD}@db:5432/school
+      TEST_DATABASE_URL: postgresql+psycopg://school:${POSTGRES_PASSWORD}@db:5432/school
+      S3_ENDPOINT: http://s3:9000
+      S3_BUCKET: school-tests
+      TEMPLATES_DIR: /app/templates/docx
+      BACKUP_S3_URL: http://s3:9000
+      BACKUP_S3_KEY: ${S3_ACCESS_KEY}
+      BACKUP_S3_KEY_SECRET: ${S3_SECRET_KEY}
+      BACKUP_S3_BUCKET: school-test-backups
+    command: [pytest, --cov=app, --cov-report=term-missing, --cov-fail-under=50]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
