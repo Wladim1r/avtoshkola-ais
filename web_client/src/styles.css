@@ -208,6 +208,53 @@ input[type="file"] {
   border-color: var(--bad);
 }
 
+/* Поле пароля и кнопка «показать пароль» (глазок) лежат в одной обёртке,
+   поэтому кнопка стоит на правом краю поля */
+.password {
+  position: relative;
+  display: flex;
+  max-width: 440px;
+}
+
+.password input {
+  padding-right: 44px; /* место для кнопки */
+}
+
+.password__toggle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 40px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.password__toggle:hover,
+.password__toggle:focus-visible {
+  color: var(--accent);
+  background: #eef3fc;
+}
+
+.password__toggle:focus-visible {
+  outline: 2px solid var(--accent);
+}
+
+/* Пока пароль скрыт, виден глаз; когда пароль открыт, глаз перечёркнут */
+.password__slash {
+  visibility: hidden;
+}
+
+.password__toggle--visible .password__slash {
+  visibility: visible;
+}
+
 /* Подсказка под полем и текст ошибки */
 .hint {
   color: var(--muted);
@@ -418,7 +465,8 @@ code {
   }
 
   input,
-  select {
+  select,
+  .password {
     max-width: none;
   }
 }

@@ -10,6 +10,7 @@ import { clearMessage, click, element, message, show, text } from './dom';
 import { ROLE, label } from './format';
 import { loadSession, setMe } from './session';
 import type { Account, Role } from './types';
+import { initPasswordToggles } from './password';
 import { initApply } from './pages/apply';
 import { initLogin, loadLogin } from './pages/login';
 import { initApplications, loadApplications } from './pages/applications';
@@ -25,12 +26,13 @@ export interface Page {
   id: string; // id раздела в адресе и в index.html: "schedule" → <section id="page-schedule">
   title: string; // заголовок вкладки браузера
   menu: string; // название пункта меню; пустая строка — пункта в меню нет
-  roles: Role[] | null; // кому доступна страница; null — всем, включая гостей
+  roles: Role[] | null; // кому доступна страница: null — всем, включая гостей; [] — только гостям; иначе — перечисленным ролям
   load?: (me: Account | null) => Promise<void>; // вызывается при каждом открытии страницы
 }
 
 const pages: Page[] = [
-  { id: 'apply', title: 'Заявка на обучение', menu: 'Подать заявку', roles: null },
+  // Заявку подаёт посетитель, который ещё не вошёл. Сотрудникам и ученикам эта форма не нужна.
+  { id: 'apply', title: 'Заявка на обучение', menu: 'Подать заявку', roles: [] },
   { id: 'login', title: 'Вход', menu: 'Вход', roles: null, load: loadLogin },
   { id: 'applications', title: 'Заявки', menu: 'Заявки', roles: ['admin'], load: loadApplications },
   { id: 'contracts', title: 'Договоры и зачисление', menu: 'Договоры', roles: ['admin'], load: loadContracts },
@@ -50,16 +52,17 @@ function pageById(id: string): Page | undefined {
 }
 
 function allowed(page: Page, account: Account | null): boolean {
-  if (!page.roles) return true; // страница открыта всем
-  return account !== null && page.roles.includes(account.role); // иначе — только перечисленным ролям
+  if (!page.roles) return true; // страница открыта всем, включая гостей
+  if (account === null) return page.roles.length === 0; // гостю открыта только страница заявки
+  return page.roles.includes(account.role); // вошедшим — страницы их роли
 }
 
-/** Первая страница, которую видит пользователь: у каждой роли она своя, у гостя — заявка. */
+/** Первая страница, которую видит пользователь: у каждой роли своя, у гостя — заявка. */
 function home(account: Account | null): string {
   if (!account) return 'apply';
   if (account.must_change_password) return 'login';
-  const first = pages.find((page) => allowed(page, account) && page.id !== 'login' && page.id !== 'apply');
-  return first ? first.id : 'apply';
+  const first = pages.find((page) => allowed(page, account) && page.id !== 'login');
+  return first ? first.id : 'login';
 }
 
 /** Открывает страницу по id. Если она уже открыта — просто обновляет её. */
@@ -72,11 +75,13 @@ async function open(id: string): Promise<void> {
 function drawMenu(active: Page, account: Account | null): void {
   const nav = element('nav');
   nav.replaceChildren();
-  const entered = account !== null && !account.must_change_password;
+  // Пока не сменён временный пароль, сервер пускает только на страницу входа — остальные пункты не показываем.
+  const mustChange = account !== null && account.must_change_password;
 
   for (const page of pages) {
+    if (mustChange && page.id !== 'login') continue;
     if (!page.menu || !allowed(page, account)) continue;
-    if (page.id === 'login' && entered) continue; // «Вход» не нужен тем, кто уже вошёл
+    if (page.id === 'login' && account !== null && !mustChange) continue; // «Вход» не нужен тем, кто уже вошёл
 
     const link = document.createElement('a');
     link.href = `#/${page.id}`;
@@ -121,6 +126,7 @@ async function route(): Promise<void> {
 }
 
 async function start(): Promise<void> {
+  initPasswordToggles();
   for (const initialize of initializers) initialize();
 
   click('logout-button', 'global-message', async () => {
