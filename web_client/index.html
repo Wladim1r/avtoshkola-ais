@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>АИС «Автошкола»</title>
+  </head>
+  <body>
+    <header class="header">
+      <div class="header__wrap">
+        <a class="header__title" href="#/apply">АИС «Автошкола»</a>
+        <div class="header__user" id="user-info" hidden>
+          <span id="user-name"></span>
+          <span class="header__role" id="user-role"></span>
+          <button type="button" class="button" id="logout-button">Выйти</button>
+        </div>
+      </div>
+      <nav class="nav" id="nav"></nav>
+    </header>
+
+    <main class="main">
+      <p class="message" id="global-message" hidden></p>
+
+      <!-- Заявка на обучение: страница открыта всем -->
+      <section class="page" id="page-apply" hidden>
+        <h2 class="page__title">Заявка на обучение</h2>
+        <p class="lead">Заполните форму, и заявка сразу попадёт к администратору автошколы. Поля со звёздочкой обязательны.</p>
+        <p class="message" id="apply-message" hidden></p>
+
+        <form class="card" id="apply-form" novalidate>
+          <div class="form-grid">
+            <div class="field">
+              <label for="apply-full_name">Фамилия, имя, отчество <span class="star">*</span></label>
+              <div>
+                <input id="apply-full_name" type="text" maxlength="255" autocomplete="name" />
+                <p class="field-error" id="apply-error-full_name"></p>
+              </div>
+            </div>
+            <div class="field">
+              <label for="apply-birth_date">Дата рождения <span class="star">*</span></label>
+              <div>
+                <input id="apply-birth_date" type="date" />
+                <p class="field-error" id="apply-error-birth_date"></p>
+              </div>
+            </div>
+            <div class="field">
+              <label for="apply-phone">Телефон <span class="star">*</span></label>
+              <div>
+                <input id="apply-phone" type="tel" placeholder="+79001234567" autocomplete="tel" />
+                <p class="field-error" id="apply-error-phone"></p>
+              </div>
+            </div>
+            <div class="field">
+              <label for="apply-category">Категория <span class="star">*</span></label>
+              <div>
+                <select id="apply-category">
+                  <option value="B">B — легковые автомобили</option>
+                  <option value="A">A — мотоциклы</option>
+                </select>
+                <p class="field-error" id="apply-error-category"></p>
+              </div>
+            </div>
+            <div class="field">
+              <label for="apply-expected_end">Планируемое окончание обучения <span class="star">*</span></label>
+              <div>
+                <input id="apply-expected_end" type="date" />
+                <p class="field-error" id="apply-error-expected_end"></p>
+              </div>
+            </div>
+            <div class="field">
+              <label for="apply-email">Электронная почта</label>
+              <div>
+                <input id="apply-email" type="email" autocomplete="email" />
+                <p class="field-error" id="apply-error-email"></p>
+              </div>
+            </div>
+          </div>
+          <p class="hint">На почту придут уведомления о статусе заявки и расписании.</p>
+          <p class="hint" id="apply-age"></p>
+          <div class="actions">
+            <button type="submit" class="button button--primary">Отправить заявку</button>
+          </div>
+        </form>
+
+        <div class="card result" id="apply-result" hidden>
+          <h3>Заявка зарегистрирована</h3>
+          <p>Номер заявки: <strong id="apply-result-number"></strong></p>
+          <p>Статус: <span id="apply-result-status"></span></p>
+          <p class="hint">Администратор проверит заявку и свяжется с вами по указанному телефону.</p>
+          <div class="actions">
+            <button type="button" class="button" id="apply-again">Подать ещё одну заявку</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Вход и смена пароля -->
+      <section class="page" id="page-login" hidden>
+        <h2 class="page__title">Вход в систему</h2>
+        <p class="lead">Учётные записи создаёт администратор: сотрудникам — в разделе «Администрирование», ученику — при зачислении.</p>
+        <p class="message" id="login-message" hidden></p>
+        <p class="card" id="login-already" hidden></p>
+
+        <form class="card" id="login-password-form" hidden>
+          <h3>Смена пароля</h3>
+          <p class="hint">Вы вошли с временным паролем. Придумайте новый — не меньше 12 символов. После смены нужно будет войти заново.</p>
+          <div class="field">
+            <label for="login-current_password">Текущий пароль</label>
+            <input id="login-current_password" type="password" autocomplete="current-password" required />
+          </div>
+          <div class="field">
+            <label for="login-new_password">Новый пароль</label>
+            <input id="login-new_password" type="password" minlength="12" maxlength="72" autocomplete="new-password" required />
+          </div>
+          <div class="actions">
+            <button type="submit" class="button button--primary">Сменить пароль</button>
+          </div>
+        </form>
+
+        <form class="card" id="login-form">
+          <h3>Вход</h3>
+          <div class="field">
+            <label for="login-login">Логин</label>
+            <input id="login-login" autocomplete="username" required />
+          </div>
+          <div class="field">
+            <label for="login-password">Пароль</label>
+            <input id="login-password" type="password" autocomplete="current-password" required />
+          </div>
+          <div class="actions">
+            <button type="submit" class="button button--primary">Войти</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Заявки: только администратор -->
+      <section class="page" id="page-applications" hidden>
+        <h2 class="page__title">Заявки</h2>
+        <p class="lead">Проверка документов и личные дела. Изменения внесаются в рабочее время администратора: пн–пт с 9:00 до 18:00.</p>
+        <p class="message" id="apps-message" hidden></p>
+
+        <div class="card">
+          <div class="filter">
+            <label for="apps-filter">Статус</label>
+            <select id="apps-filter">
+              <option value="">Все заявки</option>
+              <option value="submitted">Подана</option>
+              <option value="review">На проверке</option>
+              <option value="incomplete">Нужно дозаполнить</option>
+              <option value="rejected">Отклонена</option>
+              <option value="contract">К договору</option>
+              <option value="archived">В архиве</option>
+            </select>
+            <button type="button" class="button" id="apps-refresh">Обновить</button>
+          </div>
+          <div id="apps-table"></div>
+        </div>
+
+        <div class="card" id="apps-card" hidden>
+          <h3>Личное дело: заявка № <span id="apps-number"></span></h3>
+          <p id="apps-summary"></p>
+          <p class="message message--error" id="apps-rejection" hidden></p>
+
+          <form id="apps-details-form">
+            <h4>Сведения личного дела</h4>
+            <div class="form-grid">
+              <div class="field">
+                <label for="apps-full_name">ФИО</label>
+                <input id="apps-full_name" maxlength="255" required />
+              </div>
+              <div class="field">
+                <label for="apps-birth_date">Дата рождения</label>
+                <input id="apps-birth_date" type="date" required />
+              </div>
+              <div class="field">
+                <label for="apps-phone">Телефон</label>
+                <input id="apps-phone" type="tel" required />
+              </div>
+              <div class="field">
+                <label for="apps-email">Электронная почта</label>
+                <input id="apps-email" type="email" />
+              </div>
+              <div class="field">
+                <label for="apps-identity_type">Документ, удостоверяющий личность</label>
+                <input id="apps-identity_type" placeholder="паспорт" required />
+              </div>
+              <div class="field">
+                <label for="apps-identity_series">Серия документа</label>
+                <input id="apps-identity_series" required />
+              </div>
+              <div class="field">
+                <label for="apps-identity_number">Номер документа</label>
+                <input id="apps-identity_number" required />
+              </div>
+              <div class="field">
+                <label for="apps-identity_date">Дата выдачи документа</label>
+                <input id="apps-identity_date" type="date" required />
+              </div>
+              <div class="field">
+                <label for="apps-medical_number">Номер медицинского заключения</label>
+                <input id="apps-medical_number" required />
+              </div>
+              <div class="field">
+                <label for="apps-medical_issued">Дата медицинского заключения</label>
+                <input id="apps-medical_issued" type="date" required />
+              </div>
+            </div>
+            <div class="actions">
+              <button type="submit" class="button button--primary">Сохранить сведения</button>
+            </div>
+
+            <h4>Решение по заявке</h4>
+            <p class="hint">Статус: <span id="apps-status-now"></span>. Для отказа и для запроса документов укажите причину.</p>
+            <div class="field">
+              <label for="apps-reason">Причина</label>
+              <textarea id="apps-reason" rows="2" maxlength="255"></textarea>
+            </div>
+            <div class="actions" id="apps-steps"></div>
+          </form>
+        </div>
+      </section>
+
+      <!-- Договоры и зачисление: только администратор -->
+      <section class="page" id="page-contracts" hidden>
+        <h2 class="page__title">Договоры и зачисление</h2>
+        <p class="lead">Договор оформляют по заявке, допущенной к договору. Силу он получает после загрузки скана подписанного бумажного договора.</p>
+        <p class="message" id="contracts-message" hidden></p>
+
+        <form class="card" id="contracts-new-form">
+          <h3>Новый договор</h3>
+          <div class="form-grid">
+            <div class="field">
+              <label for="contracts-new-application_id">Заявка</label>
+              <select id="contracts-new-application_id" required></select>
+            </div>
+            <div class="field">
+              <label for="contracts-new-group_id">Группа</label>
+              <select id="contracts-new-group_id" required></select>
+            </div>
+            <div class="field">
+              <label for="contracts-new-tariff_id">Тариф</label>
+              <select id="contracts-new-tariff_id" required></select>
+            </div>
+          </div>
+          <div class="actions">
+            <button type="submit" class="button button--primary">Оформить договор</button>
+          </div>
+        </form>
+
+        <div class="card">
+          <div id="contracts-table"></div>
+        </div>
+
+        <div class="card" id="contracts-card" hidden>
+          <h3>Договор № <span id="contracts-number"></span></h3>
+          <p id="contracts-summary"></p>
+          <h4>Оплаты</h4>
+          <div id="contracts-payments"></div>
+          <p class="hint" id="contracts-paid"></p>
+
+          <form id="contracts-sign-form" hidden>
+            <h4>Подписание договора</h4>
+            <div class="form-grid">
+              <div class="field">
+                <label for="contracts-sign-signed_on">Дата подписания</label>
+                <input id="contracts-sign-signed_on" type="date" required />
+              </div>
+              <div class="field">
+                <label for="contracts-sign-file">Скан подписанного договора</label>
+                <input id="contracts-sign-file" type="file" accept="application/pdf,image/png,image/jpeg" required />
+              </div>
+            </div>
+            <div class="field">
+              <label for="contracts-sign-guardian">Согласие представителя</label>
+              <div>
+                <label class="check"><input type="checkbox" id="contracts-sign-guardian" /> ученик младше 18 лет — приложить согласие</label>
+                <p class="hint" id="contracts-sign-hint"></p>
+              </div>
+            </div>
+            <div class="form-grid" id="contracts-sign-guardian-box" hidden>
+              <div class="field">
+                <label for="contracts-sign-guardian-number">Номер согласия</label>
+                <input id="contracts-sign-guardian-number" />
+              </div>
+              <div class="field">
+                <label for="contracts-sign-guardian-file">Скан согласия представителя</label>
+                <input id="contracts-sign-guardian-file" type="file" accept="application/pdf,image/png,image/jpeg" />
+              </div>
+            </div>
+            <div class="actions">
+              <button type="submit" class="button button--primary">Подписать договор</button>
+            </div>
+          </form>
+
+          <form id="contracts-payment-form" hidden>
+            <h4>Оплата</h4>
+            <div class="form-grid">
+              <div class="field">
+                <label for="contracts-payment-amount">Сумма</label>
+                <input id="contracts-payment-amount" type="number" min="0.01" step="0.01" required />
+              </div>
+              <div class="field">
+                <label for="contracts-payment-paid_on">Дата оплаты</label>
+                <input id="contracts-payment-paid_on" type="date" required />
+              </div>
+              <div class="field">
+                <label for="contracts-payment-reference">Назначение платежа или номер чека</label>
+                <input id="contracts-payment-reference" maxlength="255" required />
+              </div>
+              <div class="field">
+                <label for="contracts-payment-file">Скан чека или платёжного документа</label>
+                <input id="contracts-payment-file" type="file" accept="application/pdf,image/png,image/jpeg" required />
+              </div>
+            </div>
+            <div class="actions">
+              <button type="submit" class="button button--primary">Внести оплату</button>
+            </div>
+          </form>
+
+          <form id="contracts-enroll-form" hidden>
+            <h4>Зачисление ученика</h4>
+            <p class="hint">Для ученика создаётся учётная запись. Пароль временный: при первом входе ученик его сменит.</p>
+            <div class="form-grid">
+              <div class="field">
+                <label for="contracts-enroll-login">Логин</label>
+                <input id="contracts-enroll-login" autocomplete="off" required />
+              </div>
+              <div class="field">
+                <label for="contracts-enroll-temporary_password">Временный пароль</label>
+                <input id="contracts-enroll-temporary_password" type="text" minlength="12" maxlength="72" required />
+              </div>
+            </div>
+            <div class="actions">
+              <button type="submit" class="button button--primary">Зачислить</button>
+            </div>
+          </form>
+
+          <form id="contracts-supplement-form" hidden>
+            <h4>Дополнительное соглашение: дополнительные попытки экзамена</h4>
+            <div class="form-grid">
+              <div class="field">
+                <label for="contracts-supplement-signed_on">Дата соглашения</label>
+                <input id="contracts-supplement-signed_on" type="date" required />
+              </div>
+              <div class="field">
+                <label for="contracts-supplement-number">Номер соглашения</label>
+                <input id="contracts-supplement-number" maxlength="255" required />
+              </div>
+              <div class="field">
+                <label for="contracts-supplement-extra_attempts">Дополнительные попытки</label>
+                <input id="contracts-supplement-extra_attempts" type="number" min="1" max="10" required />
+              </div>
+              <div class="field">
+                <label for="contracts-supplement-file">Скан подписанного соглашения</label>
+                <input id="contracts-supplement-file" type="file" accept="application/pdf,image/png,image/jpeg" required />
+              </div>
+            </div>
+            <div class="actions">
+              <button type="submit" class="button button--primary">Добавить соглашение</button>
+            </div>
+          </form>
+
+          <form id="contracts-terminate-form" hidden>
+            <h4>Расторжение договора</h4>
+            <div class="form-grid">
+              <div class="field">
+                <label for="contracts-terminate-issued_on">Дата документа</label>
+                <input id="contracts-terminate-issued_on" type="date" required />
+              </div>
+              <div class="field">
+                <label for="contracts-terminate-number">Номер документа</label>
+                <input id="contracts-terminate-number" maxlength="255" required />
+              </div>
+              <div class="field">
+                <label for="contracts-terminate-reason">Причина расторжения</label>
+                <textarea id="contracts-terminate-reason" rows="2" maxlength="255" required></textarea>
+              </div>
+              <div class="field">
+                <label for="contracts-terminate-refund_reference">Реквизиты для возврата средств</label>
+                <input id="contracts-terminate-refund_reference" maxlength="255" />
+              </div>
+              <div class="field">
+                <label for="contracts-terminate-file">Скан документа о расторжении</label>
+                <input id="contracts-terminate-file" type="file" accept="application/pdf,image/png,image/jpeg" required />
+              </div>
+            </div>
+            <p class="hint">Реквизиты возврата нужны, если по расчёту сервера ученику возвращается часть оплаты.</p>
+            <div class="actions">
+              <button type="submit" class="button button--danger">Расторгнуть договор</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- Расписание: администратор, инструктор, ученик -->
+      <section class="page" id="page-schedule" hidden>
+        <h2 class="page__title">Расписание занятий</h2>
+        <p class="lead" id="sched-lead"></p>
+        <p class="message" id="sched-message" hidden></p>
+
+        <form class="card" id="sched-book-form">
+          <h3>Запись на занятие</h3>
+          <div class="form-grid">
+            <div class="field" id="sched-kind-field">
+              <label for="sched-kind">Вид занятия</label>
+              <select id="sched-kind">
+                <option value="driving">Вождение: один ученик и автомобиль</option>
+                <option value="theory">Теория: группа и кабинет</option>
+              </select>
+            </div>
+            <div class="field" data-kind="theory">
+              <label for="sched-group_id">Группа</label>
+              <select id="sched-group_id" required></select>
+            </div>
+            <div class="field" data-kind="theory">
+              <label for="sched-classroom_id">Кабинет</label>
+              <select id="sched-classroom_id" required></select>
+            </div>
+            <div class="field" data-kind="driving" id="sched-student-field">
+              <label for="sched-student_id">Ученик</label>
+              <select id="sched-student_id" required></select>
+            </div>
+            <div class="field" data-kind="driving">
+              <label for="sched-car_id">Автомобиль</label>
+              <select id="sched-car_id" required></select>
+            </div>
+            <div class="field">
+              <label for="sched-instructor_id">Инструктор</label>
+              <select id="sched-instructor_id" required></select>
+            </div>
+            <div class="field">
+              <label for="sched-date">Дата</label>
+              <input id="sched-date" type="date" required />
+            </div>
+            <div class="field">
+              <label for="sched-time">Время начала</label>
+              <input id="sched-time" type="time" step="900" required />
+            </div>
+            <div class="field">
+              <label for="sched-duration">Длительность, академические часы</label>
+              <select id="sched-duration">
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+              </select>
+            </div>
+          </div>
+          <p class="hint">Занятия проходят пн–пт с 8:00 до 20:00 и в субботу с 9:00 до 16:00. Академический час вождения длится 60 минут, теории — 45 минут.</p>
+          <div class="actions">
+            <button type="button" class="button" id="sched-find-slots">Подобрать свободное время</button>
+            <button type="submit" class="button button--primary">Записаться</button>
+          </div>
+          <div id="sched-slots-box" hidden>
+            <p class="hint" id="sched-slots-title"></p>
+            <div class="choice-list" id="sched-slots"></div>
+            <div class="actions">
+              <button type="button" class="button button--primary" id="sched-book-slot">Записаться на выбранное время</button>
+            </div>
+          </div>
+        </form>
+
+        <form class="card" id="sched-period-form">
+          <h3>Расписание на период</h3>
+          <div class="filter">
+            <label for="sched-from">С</label>
+            <input id="sched-from" type="date" required />
+            <label for="sched-to">По</label>
+            <input id="sched-to" type="date" required />
+            <button type="submit" class="button">Показать</button>
+            <button type="button" class="button button--link" id="sched-week">Текущая неделя</button>
+          </div>
+        </form>
+        <div class="card">
+          <div id="sched-table"></div>
+        </div>
+
+        <div class="card" id="sched-lesson-card" hidden>
+          <h3 id="sched-lesson-title"></h3>
+          <p class="hint" id="sched-lesson-info"></p>
+          <div class="actions" id="sched-lesson-actions"></div>
+
+          <form id="sched-cancel-form" hidden>
+            <h4>Отмена занятия</h4>
+            <div class="field">
+              <label for="sched-cancel-reason">Причина отмены</label>
+              <textarea id="sched-cancel-reason" rows="2" maxlength="255" required></textarea>
+            </div>
+            <div class="actions">
+              <button type="submit" class="button button--danger">Отменить занятие</button>
+            </div>
+          </form>
+
+          <form id="sched-move-form" hidden>
+            <h4>Перенос занятия</h4>
+            <div class="field" id="sched-move-time-field">
+              <label for="sched-move-starts_at">Новое время начала</label>
+              <input id="sched-move-starts_at" type="datetime-local" />
+            </div>
+            <div class="actions">
+              <button type="button" class="button" id="sched-move-slots">Подобрать свободное время</button>
+            </div>
+            <div id="sched-move-slots-box" hidden>
+              <p class="hint">Свободное время:</p>
+              <div class="choice-list" id="sched-move-options"></div>
+            </div>
+            <div class="field">
+              <label for="sched-move-reason">Причина переноса</label>
+              <textarea id="sched-move-reason" rows="2" maxlength="255" required></textarea>
+            </div>
+            <div class="actions">
+              <button type="submit" class="button button--primary">Перенести</button>
+            </div>
+          </form>
+
+          <form id="sched-complete-form" hidden>
+            <h4>Проведение занятия</h4>
+            <p class="hint">Отметьте, кто был на занятии. Занятие можно закрыть после его окончания.</p>
+            <div class="choice-list" id="sched-attendance"></div>
+            <div class="form-grid" id="sched-statement-box" hidden>
+              <div class="field">
+                <label for="sched-statement-number">Номер ведомости</label>
+                <input id="sched-statement-number" maxlength="255" />
+              </div>
+              <div class="field">
+                <label for="sched-statement-file">Скан подписанной ведомости</label>
+                <input id="sched-statement-file" type="file" accept="application/pdf,image/png,image/jpeg" />
+              </div>
+            </div>
+            <div class="actions">
+              <button type="submit" class="button button--primary">Провести занятие</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card" id="sched-absences-card" hidden>
+          <h3>Мои периоды недоступности</h3>
+          <div id="sched-absences"></div>
+        </div>
+      </section>
+
+      <!-- Ресурсы и группы: только администратор -->
+      <section class="page" id="page-reference" hidden>
+        <h2 class="page__title">Ресурсы и группы</h2>
+        <p class="lead">Справочники автошколы и учебные группы. Для изменения записи нажмите «Изменить» в строке таблицы.</p>
+        <p class="message" id="ref-message" hidden></p>
+
+        <div class="card">
+          <h3>Учебные планы</h3>
+          <div id="ref-curricula"></div>
+          <form id="ref-curriculum-form">
+            <div class="form-grid">
+              <div class="field">
+                <label for="ref-curriculum-name">Название</label>
+                <input id="ref-curriculum-name" maxlength="255" required />
+              </div>
+              <div class="field">
+                <label for="ref-curriculum-category">Категория</label>
+                <select id="ref-curriculum-category">
+                  <option value="B">B</option>
+                  <option value="A">A</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="ref-curriculum-theory_hours">Часов теории</label>
+                <input id="ref-curriculum-theory_hours" type="number" min="1" max="999" required />
+              </div>
+              <div class="field">
+                <label for="ref-curriculum-driving_hours">Часов вождения</label>
+                <input id="ref-curriculum-driving_hours" type="number" min="1" max="999" required />
+              </div>
+            </div>
+            <div class="actions">
+              <button type="submit" class="button button--primary" id="ref-curriculum-submit">Добавить учебный план</button>
+              <button type="button" class="button button--link" id="ref-curriculum-cancel" hidden>Отменить изменение</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>Тарифы</h3>
+          <div id="ref-tariffs"></div>
+          <form id="ref-tariff-form">
+            <div class="form-grid">
+              <div class="field">
+                <label for="ref-tariff-name">Название</label>
+                <input id="ref-tariff-name" maxlength="255" required />
+              </div>
+              <div class="field">
+                <label for="ref-tariff-category">Категория</label>
+                <select id="ref-tariff-category">
+                  <option value="B">B</option>
+                  <option value="A">A</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="ref-tariff-amount">Стоимость, руб.</label>
+                <input id="ref-tariff-amount" type="number" min="0.01" step="0.01" required />
+              </div>
+            </div>
+            <div class="actions">
+              <button type="submit" class="button button--primary" id="ref-tariff-submit">Добавить тариф</button>
+              <button type="button" class="button button--link" id="ref-tariff-cancel" hidden>Отменить изменение</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>Инструкторы</h3>
+          <div id="ref-instructors"></div>
+          <form id="ref-instructor-form">
+            <div class="form-grid">
+              <div class="field">
+                <label for="ref-instructor-full_name">ФИО</label>
+                <input id="ref-instructor-full_name" maxlength="255" required />
+              </div>
+              <div class="field">
+                <label>Категории</label>
+                <div class="checks">
+                  <label><input type="checkbox" id="ref-instructor-A" /> A</label>
+                  <label><input type="checkbox" id="ref-instructor-B" /> B</label>
+                </div>
+              </div>
+              <div class="field">
+                <label for="ref-instructor-email">Электронная почта</label>
+                <input id="ref-instructor-email" type="email" />
+              </div>
+            </div>
+            <div class="actions">
+              <button type="submit" class="button button--primary" id="ref-instructor-submit">Добавить инструктора</button>
+              <button type="button" class="button button--link" id="ref-instructor-cancel" hidden>Отменить изменение</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card" id="ref-absence-card" hidden>
+          <h3>Периоды недоступности: <span id="ref-absence-name"></span></h3>
+          <p class="hint">Отпуск или больничный: в это время на инструктора нельзя записать занятие.</p>
+          <div id="ref-absences"></div>
+          <form id="ref-absence-form">
+            <div class="form-grid">
+              <div class="field">
+                <label for="ref-absence-starts_at">С</label>
+                <input id="ref-absence-starts_at" type="datetime-local" required />
+              </div>
+              <div class="field">
+                <label for="ref-absence-ends_at">По</label>
+                <input id="ref-absence-ends_at" type="datetime-local" required />
+              </div>
+            </div>
+            <div class="actions">
+              <button type="submit" class="button button--primary">Добавить период</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>Автомобили</h3>
+          <div id="ref-cars"></div>
+          <form id="ref-car-form">
+            <div class="form-grid">
+              <div class="field">
+                <label for="ref-car-plate">Госномер</label>
+                <input id="ref-car-plate" maxlength="12" placeholder="А123ВС777" required />
+              </div>
+              <div class="field">
+                <label for="ref-car-model">Модель</label>
+                <input id="ref-car-model" maxlength="255" required />
+              </div>
+              <div class="field">
+                <label for="ref-car-category">Категория</label>
+                <select id="ref-car-category">
+                  <option value="B">B</option>
+                  <option value="A">A</option>
+                </select>
+              </div>
+            </div>
+            <div class="actions">
+              <button type="submit" class="button button--primary" id="ref-car-submit">Добавить автомобиль</button>
+              <button type="button" class="button button--link" id="ref-car-cancel" hidden>Отменить изменение</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card" id="ref-maintenance-card" hidden>
+          <h3>Техническое обслуживание: <span id="ref-maintenance-car"></span></h3>
+          <p class="hint">В день технического обслуживания автомобиль нельзя записать на занятие.</p>
+          <div id="ref-maintenance"></div>
+          <form id="ref-maintenance-form">
+            <div class="filter">
+              <label for="ref-maintenance-service_date">Дата обслуживания</label>
+              <input id="ref-maintenance-service_date" type="date" required />
+              <button type="submit" class="button button--primary">Добавить дату</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>Учебные кабинеты</h3>
+          <div id="ref-classrooms"></div>
+          <form id="ref-classroom-form">
+            <div class="form-grid">
+              <div class="field">
+                <label for="ref-classroom-name">Название</label>
+                <input id="ref-classroom-name" maxlength="255" placeholder="Кабинет 1" required />
+              </div>
+              <div class="field">
+                <label for="ref-classroom-capacity">Вместимость</label>
+                <input id="ref-classroom-capacity" type="number" min="1" max="200" required />
+              </div>
+            </div>
+            <div class="actions">
+              <button type="submit" class="button button--primary" id="ref-classroom-submit">Добавить кабинет</button>
+              <button type="button" class="button button--link" id="ref-classroom-cancel" hidden>Отменить изменение</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>Учебные группы</h3>
+          <div id="ref-groups"></div>
+          <form id="ref-group-form">
+            <div class="form-grid">
+              <div class="field">
+                <label for="ref-group-name">Название</label>
+                <input id="ref-group-name" maxlength="255" placeholder="B-1" required />
+              </div>
+              <div class="field">
+                <label for="ref-group-curriculum_id">Учебный план</label>
+                <select id="ref-group-curriculum_id" required></select>
+              </div>
+              <div class="field">
+                <label for="ref-group-instructor_id">Инструктор</label>
+                <select id="ref-group-instructor_id" required></select>
+              </div>
+              <div class="field">
+                <label for="ref-group-starts_on">Начало обучения</label>
+                <input id="ref-group-starts_on" type="date" required />
+              </div>
+              <div class="field">
+                <label for="ref-group-ends_on">Окончание обучения</label>
+                <input id="ref-group-ends_on" type="date" required />
+              </div>
+            </div>
+            <div class="actions">
+              <button type="submit" class="button button--primary">Создать группу</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- Успеваемость и экзамены: администратор и ученик -->
+      <section class="page" id="page-progress" hidden>
+        <h2 class="page__title">Успеваемость и экзамены</h2>
+        <p class="lead" id="progress-lead"></p>
+        <p class="message" id="progress-message" hidden></p>
+
+        <div class="card" id="progress-list-card">
+          <h3>Ученики</h3>
+          <div id="progress-table"></div>
+        </div>
+
+        <div class="card" id="progress-card" hidden>
+          <h3 id="progress-name"></h3>
+          <p id="progress-summary"></p>
+          <h4>Внутренний экзамен</h4>
+          <div id="progress-exams"></div>
+
+          <form id="progress-exam-form">
+            <h4>Новый результат экзамена</h4>
+            <p class="hint">Результат вносится по подписанной экзаменационной ведомости. Экзамен сдают ученики, набравшие часы учебного плана.</p>
+            <div class="form-grid">
+              <div class="field">
+                <label for="progress-exam-kind">Часть экзамена</label>
+                <select id="progress-exam-kind">
+                  <option value="theory">Теория</option>
+                  <option value="driving">Вождение</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="progress-exam-examined_on">Дата экзамена</label>
+                <input id="progress-exam-examined_on" type="date" required />
+              </div>
+              <div class="field">
+                <label for="progress-exam-passed">Результат</label>
+                <select id="progress-exam-passed">
+                  <option value="true">Сдано</option>
+                  <option value="false">Не сдано</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="progress-exam-number">Номер ведомости</label>
+                <input id="progress-exam-number" maxlength="255" required />
+              </div>
+              <div class="field">
+                <label for="progress-exam-file">Скан подписанной ведомости</label>
+                <input id="progress-exam-file" type="file" accept="application/pdf,image/png,image/jpeg" required />
+              </div>
+            </div>
+            <div class="actions">
+              <button type="submit" class="button button--primary">Добавить результат</button>
+            </div>
+          </form>
+
+          <div class="actions" id="progress-actions"></div>
+        </div>
+      </section>
+
+      <!-- Документы: администратор и ученик -->
+      <section class="page" id="page-documents" hidden>
+        <h2 class="page__title">Документы</h2>
+        <p class="lead" id="docs-lead"></p>
+        <p class="message" id="docs-message" hidden></p>
+
+        <form class="card" id="docs-render-form">
+          <h3>Сформировать документ</h3>
+          <div class="form-grid">
+            <div class="field">
+              <label for="docs-kind">Вид документа</label>
+              <select id="docs-kind">
+                <option value="contract">Договор</option>
+                <option value="order">Приказ о зачислении</option>
+                <option value="reference">Справка</option>
+                <option value="group_journal">Журнал группы</option>
+                <option value="certificate">Свидетельство об окончании</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="docs-object">Документ формируется для</label>
+              <select id="docs-object" required></select>
+            </div>
+          </div>
+          <div class="actions">
+            <button type="submit" class="button button--primary">Сформировать</button>
+          </div>
+        </form>
+
+        <div class="card">
+          <div class="filter" id="docs-filter">
+            <label for="docs-contract">Договор</label>
+            <select id="docs-contract"></select>
+            <label for="docs-group">Группа</label>
+            <select id="docs-group"></select>
+            <button type="button" class="button" id="docs-refresh">Показать</button>
+          </div>
+          <div id="docs-table"></div>
+        </div>
+
+        <div class="card" id="docs-card" hidden>
+          <h3 id="docs-title"></h3>
+          <p id="docs-summary"></p>
+          <div class="actions" id="docs-downloads"></div>
+
+          <form id="docs-sign-form" hidden>
+            <h4>Подписание документа</h4>
+            <p class="hint">Загрузите скан подписанного бумажного экземпляра этого же документа.</p>
+            <div class="form-grid">
+              <div class="field">
+                <label for="docs-sign-number">Номер документа</label>
+                <input id="docs-sign-number" maxlength="255" required />
+              </div>
+              <div class="field">
+                <label for="docs-sign-issued_on">Дата подписания</label>
+                <input id="docs-sign-issued_on" type="date" required />
+              </div>
+              <div class="field">
+                <label for="docs-sign-file">Скан подписанного документа</label>
+                <input id="docs-sign-file" type="file" accept="application/pdf,image/png,image/jpeg" required />
+              </div>
+            </div>
+            <div class="actions">
+              <button type="submit" class="button button--primary">Подписать документ</button>
+            </div>
+          </form>
+
+          <form id="docs-void-form" hidden>
+            <h4>Погашение документа</h4>
+            <div class="field">
+              <label for="docs-void-reason">Причина погашения</label>
+              <textarea id="docs-void-reason" rows="2" maxlength="255" required></textarea>
+            </div>
+            <div class="actions">
+              <button type="submit" class="button button--danger">Погасить документ</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- Отчёты: руководитель и администратор -->
+      <section class="page" id="page-reports" hidden>
+        <h2 class="page__title">Отчёты</h2>
+        <p class="lead">Показатели работы автошколы. Загрузка, выручка и воронка заявок считаются за выбранный период.</p>
+        <p class="message" id="reports-message" hidden></p>
+
+        <form class="card" id="reports-form">
+          <div class="filter">
+            <label for="reports-from">С</label>
+            <input id="reports-from" type="date" required />
+            <label for="reports-to">По</label>
+            <input id="reports-to" type="date" required />
+            <button type="submit" class="button button--primary">Построить отчёты</button>
+          </div>
+        </form>
+
+        <div class="card" id="reports-load-card" hidden>
+          <h3>Загрузка инструкторов и автомобилей</h3>
+          <div id="reports-load"></div>
+        </div>
+        <div class="card" id="reports-revenue-card" hidden>
+          <h3>Выручка по месяцам</h3>
+          <div id="reports-revenue"></div>
+        </div>
+        <div class="card" id="reports-funnel-card" hidden>
+          <h3>Воронка заявок</h3>
+          <div id="reports-funnel"></div>
+        </div>
+        <div class="card" id="reports-progress-card" hidden>
+          <h3>Успеваемость учеников</h3>
+          <div id="reports-progress"></div>
+        </div>
+        <div class="card" id="reports-signals-card" hidden>
+          <h3>Сигналы: отставание от плана и неподписанные документы</h3>
+          <div id="reports-signals"></div>
+        </div>
+      </section>
+
+      <!-- Администрирование: только администратор -->
+      <section class="page" id="page-admin" hidden>
+        <h2 class="page__title">Администрирование</h2>
+        <p class="lead">Учётные записи, запросы субъектов персональных данных и журнал действий сотрудников.</p>
+        <p class="message" id="admin-message" hidden></p>
+
+        <div class="card">
+          <h3>Учётные записи</h3>
+          <div id="admin-accounts"></div>
+          <form id="admin-account-form">
+            <h4>Новая учётная запись</h4>
+            <p class="hint">Учётная запись ученика создаётся автоматически при зачислении. Временный пароль — не меньше 12 символов.</p>
+            <div class="form-grid">
+              <div class="field">
+                <label for="admin-account-login">Логин</label>
+                <input id="admin-account-login" autocomplete="off" required />
+              </div>
+              <div class="field">
+                <label for="admin-account-temporary_password">Временный пароль</label>
+                <input id="admin-account-temporary_password" type="text" minlength="12" maxlength="72" required />
+              </div>
+              <div class="field">
+                <label for="admin-account-full_name">ФИО</label>
+                <input id="admin-account-full_name" maxlength="255" required />
+              </div>
+              <div class="field">
+                <label for="admin-account-role">Роль</label>
+                <select id="admin-account-role">
+                  <option value="instructor">Инструктор</option>
+                  <option value="admin">Администратор</option>
+                  <option value="director">Руководитель</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="admin-account-email">Электронная почта</label>
+                <input id="admin-account-email" type="email" />
+              </div>
+              <div class="field" id="admin-account-instructor-box">
+                <label for="admin-account-instructor_id">Инструктор</label>
+                <select id="admin-account-instructor_id" required></select>
+              </div>
+            </div>
+            <div class="actions">
+              <button type="submit" class="button button--primary">Создать учётную запись</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>Запросы субъектов персональных данных</h3>
+          <div id="admin-privacy"></div>
+          <form id="admin-privacy-form">
+            <div class="form-grid">
+              <div class="field">
+                <label for="admin-privacy-application_id">Заявка</label>
+                <select id="admin-privacy-application_id" required></select>
+              </div>
+              <div class="field">
+                <label for="admin-privacy-kind">Вид запроса</label>
+                <select id="admin-privacy-kind">
+                  <option value="provide">Предоставление данных</option>
+                  <option value="correct">Уточнение данных</option>
+                  <option value="block">Блокирование обработки</option>
+                  <option value="destroy">Уничтожение данных</option>
+                </select>
+              </div>
+            </div>
+            <div class="actions">
+              <button type="submit" class="button button--primary">Зарегистрировать запрос</button>
+            </div>
+          </form>
+
+          <form id="admin-resolve-form" hidden>
+            <h4>Исполнение запроса: <span id="admin-resolve-title"></span></h4>
+            <p class="hint" id="admin-resolve-hint"></p>
+            <div id="admin-correct-box" hidden>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="admin-correct-full_name">ФИО</label>
+                  <input id="admin-correct-full_name" maxlength="255" required />
+                </div>
+                <div class="field">
+                  <label for="admin-correct-birth_date">Дата рождения</label>
+                  <input id="admin-correct-birth_date" type="date" required />
+                </div>
+                <div class="field">
+                  <label for="admin-correct-phone">Телефон</label>
+                  <input id="admin-correct-phone" type="tel" required />
+                </div>
+                <div class="field">
+                  <label for="admin-correct-email">Электронная почта</label>
+                  <input id="admin-correct-email" type="email" required />
+                </div>
+                <div class="field">
+                  <label for="admin-correct-identity_type">Документ, удостоверяющий личность</label>
+                  <input id="admin-correct-identity_type" required />
+                </div>
+                <div class="field">
+                  <label for="admin-correct-identity_series">Серия документа</label>
+                  <input id="admin-correct-identity_series" required />
+                </div>
+                <div class="field">
+                  <label for="admin-correct-identity_number">Номер документа</label>
+                  <input id="admin-correct-identity_number" required />
+                </div>
+                <div class="field">
+                  <label for="admin-correct-identity_date">Дата выдачи документа</label>
+                  <input id="admin-correct-identity_date" type="date" required />
+                </div>
+                <div class="field">
+                  <label for="admin-correct-medical_number">Номер медицинского заключения</label>
+                  <input id="admin-correct-medical_number" required />
+                </div>
+                <div class="field">
+                  <label for="admin-correct-medical_issued">Дата медицинского заключения</label>
+                  <input id="admin-correct-medical_issued" type="date" required />
+                </div>
+              </div>
+            </div>
+            <div class="field">
+              <label for="admin-resolve-resolution">Как исполнен запрос</label>
+              <textarea id="admin-resolve-resolution" rows="2" maxlength="255" required></textarea>
+            </div>
+            <div class="actions">
+              <button type="submit" class="button button--primary">Отметить исполненным</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>Журнал действий</h3>
+          <p class="hint">Последние сто действий сотрудников: кто, когда и что изменил.</p>
+          <div class="log-box" id="admin-audit"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">АИС «Автошкола» — учебный проект по дисциплине «Основы программной инженерии»</footer>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
