@@ -493,6 +493,8 @@ paths:
       tags:
       - Заявки и обучение
       summary: Apply
+      description: Email обязателен. После сохранения заявки в очередь отправки добавляется
+        письмо с приглашением в автошколу для проверки документов и оформления договора.
       operationId: apply_api_v1_applications_post
       requestBody:
         required: true
@@ -6574,9 +6576,7 @@ components:
           format: date
           title: Expected End
         email:
-          anyOf:
-          - $ref: '#/components/schemas/Email'
-          - type: 'null'
+          $ref: '#/components/schemas/Email'
       type: object
       required:
       - full_name
@@ -6584,6 +6584,7 @@ components:
       - phone
       - category
       - expected_end
+      - email
       title: ApplicationInput
     ApplicationReview:
       properties:
