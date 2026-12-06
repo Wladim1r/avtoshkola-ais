@@ -4,6 +4,7 @@ from datetime import datetime
 from typing import Any
 from uuid import UUID
 
+from app.application.dto import EmailContent
 from app.domain.entities import Entity, Notification
 
 
@@ -101,6 +102,12 @@ class DocumentRenderer(ABC):
 class Mailer(ABC):
     @abstractmethod
     def send(self, recipient: str, subject: str, body: str):
+        raise NotImplementedError
+
+
+class EmailRenderer(ABC):
+    @abstractmethod
+    def render(self, template: str, context: dict[str, str]) -> EmailContent:
         raise NotImplementedError
 
 

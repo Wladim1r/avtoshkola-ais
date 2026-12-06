@@ -22,6 +22,7 @@ class Settings(BaseSettings):
     smtp_from: str = "school@localhost"
     smtp_starttls: bool = False
     templates_dir: str = "/app/templates/docx"
+    email_templates_dir: str = "/app/templates/emails"
     libreoffice: str = "/usr/bin/libreoffice"
     max_upload_bytes: int = 10 * 1024 * 1024
     backup_s3_url: str = "http://s3:9000"

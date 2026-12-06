@@ -15,7 +15,13 @@ from sqlalchemy import create_engine, text
 from sqlalchemy.exc import IntegrityError
 
 from app.adapters.database import SqlUnitOfWork
-from app.adapters.external import BcryptHasher, DocxRenderer, S3Storage, SystemClock
+from app.adapters.external import (
+    BcryptHasher,
+    DocxRenderer,
+    FileEmailRenderer,
+    S3Storage,
+    SystemClock,
+)
 from app.api import administration, auth, documents, enrollment, lessons, reference
 from app.application.dto import ErrorResponse
 from app.domain.rules import BusinessError
@@ -54,6 +60,7 @@ def create_app(settings=None, engine=None, clock=None, storage=None, renderer=No
     app.state.hasher = BcryptHasher()
     app.state.storage = storage or S3Storage(settings)
     app.state.renderer = renderer or DocxRenderer(settings)
+    app.state.email_renderer = FileEmailRenderer(settings)
 
     app.add_middleware(
         CORSMiddleware,

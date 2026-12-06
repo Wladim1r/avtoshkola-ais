@@ -29,6 +29,8 @@ services:
       PGBACKREST_REPO1_STORAGE_PORT: ${BACKUP_S3_PORT:-443}
     env_file:
       - .env
+    ports:
+      - 127.0.0.1:5667:5432
     volumes:
       - database:/var/lib/postgresql/data
       - archive:/var/lib/postgresql/archive
@@ -79,6 +81,8 @@ services:
 
   api:
     <<: *app
+    volumes:
+      - ./server/templates/emails:/app/templates/emails:ro
     ports:
       - 127.0.0.1:8000:8000
     depends_on:

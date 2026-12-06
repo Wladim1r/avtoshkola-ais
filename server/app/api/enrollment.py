@@ -40,10 +40,19 @@ def enrollment(request, uow, actor=None):
         request.app.state.timezone,
         actor,
         hasher=request.app.state.hasher,
+        email_renderer=request.app.state.email_renderer,
     )
 
 
-@router.post("/applications", response_model=Application, status_code=201)
+@router.post(
+    "/applications",
+    response_model=Application,
+    status_code=201,
+    description=(
+        "Email обязателен. После сохранения заявки в очередь отправки добавляется письмо "
+        "с приглашением в автошколу для проверки документов и оформления договора."
+    ),
+)
 def apply(data: ApplicationInput, request: Request, uow: Uow):
     return enrollment(request, uow).apply(data)
 

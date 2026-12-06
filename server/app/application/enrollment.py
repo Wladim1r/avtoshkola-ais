@@ -13,7 +13,7 @@ from app.application.dto import (
     PaymentInput,
     SupplementInput,
 )
-from app.application.ports import PasswordHasher
+from app.application.ports import EmailRenderer, PasswordHasher
 from app.domain.entities import (
     Account,
     Application,
@@ -34,10 +34,11 @@ from app.domain.rules import add_months, age_on, require, validate_age
 
 
 class EnrollmentService(UseCase):
-    def __init__(self, *args, hasher: PasswordHasher, **kwargs):
+    def __init__(self, *args, hasher: PasswordHasher, email_renderer: EmailRenderer, **kwargs):
         super().__init__(*args, **kwargs)
 
         self.hasher = hasher
+        self.email_renderer = email_renderer
 
     def apply(self, data: ApplicationInput) -> Application:
         require(data.birth_date <= self.today(), "Дата рождения находится в будущем")
@@ -52,6 +53,16 @@ class EnrollmentService(UseCase):
             )
         )
         self.audit("application_submitted", application)
+
+        invitation = self.email_renderer.render(
+            "application_received",
+            {
+                "full_name": application.full_name,
+                "application_number": application.number,
+                "category": application.category,
+            },
+        )
+        self.notify(application, invitation.subject, invitation.body)
 
         return application
 

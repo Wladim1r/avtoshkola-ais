@@ -2,10 +2,12 @@ import base64
 import hashlib
 import smtplib
 import subprocess
+import tomllib
 from datetime import UTC, datetime
 from email.message import EmailMessage
 from io import BytesIO
 from pathlib import Path
+from string import Template
 from tempfile import TemporaryDirectory
 
 import bcrypt
@@ -13,7 +15,15 @@ import boto3
 from botocore.exceptions import ClientError
 from docxtpl import DocxTemplate
 
-from app.application.ports import Clock, DocumentRenderer, Mailer, ObjectStorage, PasswordHasher
+from app.application.dto import EmailContent
+from app.application.ports import (
+    Clock,
+    DocumentRenderer,
+    EmailRenderer,
+    Mailer,
+    ObjectStorage,
+    PasswordHasher,
+)
 from app.domain.rules import BusinessError, require
 from app.settings import Settings
 
@@ -120,6 +130,34 @@ class DocxRenderer(DocumentRenderer):
                 raise BusinessError("Преобразование документа временно недоступно", 503) from error
 
         return docx, pdf
+
+
+class FileEmailRenderer(EmailRenderer):
+    def __init__(self, settings: Settings):
+        self.templates_dir = Path(settings.email_templates_dir)
+
+    def render(self, template: str, context: dict[str, str]) -> EmailContent:
+        source = self.templates_dir / f"{template}.toml"
+
+        try:
+            with source.open("rb") as file:
+                values = tomllib.load(file)
+
+            subject = Template(values["subject"]).substitute(context)
+            body = Template(values["body"]).substitute(context)
+        except (OSError, ValueError, KeyError, TypeError) as error:
+            raise BusinessError("Шаблон письма недоступен или содержит ошибку", 503) from error
+
+        require(
+            bool(subject.strip())
+            and "\n" not in subject
+            and "\r" not in subject
+            and bool(body.strip()),
+            "Некорректная тема или текст письма",
+            503,
+        )
+
+        return EmailContent(subject=subject, body=body)
 
 
 class SmtpMailer(Mailer):

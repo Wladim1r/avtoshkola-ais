@@ -304,6 +304,11 @@ lesson = register(
     reference("evidence_id", "evidence", nullable=True),
     Column("reason", Text, nullable=True),
     CheckConstraint("ends_at > starts_at AND duration > 0"),
+    CheckConstraint(
+        "(kind = 'theory' AND ends_at - starts_at = duration * INTERVAL '45 minutes') "
+        "OR (kind = 'driving' AND ends_at - starts_at = duration * INTERVAL '60 minutes')",
+        name="lesson_duration_matches_kind",
+    ),
     CheckConstraint("status IN ('planned', 'done', 'rescheduled', 'cancelled')"),
     CheckConstraint(
         "(kind = 'driving' AND car_id IS NOT NULL AND group_id IS NULL "

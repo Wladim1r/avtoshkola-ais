@@ -463,6 +463,7 @@ class ScheduleService(UseCase):
         limit: int,
         exclude_id: UUID | None = None,
     ) -> list[Slot]:
+
         policy = self.policy()
         group = snapshot.groups[student.group_id]
         cars = [c for c in snapshot.cars.values() if c.active and c.category == group.category]

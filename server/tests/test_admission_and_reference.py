@@ -17,6 +17,7 @@ def test_application_rejects_insufficient_age(client, clock, category, birth):
         {
             "full_name": "Абитуриент",
             "birth_date": birth,
+            "email": "applicant@example.test",
             "phone": "+79001234567",
             "category": category,
             "expected_end": "2026-12-30",
@@ -33,6 +34,7 @@ def test_application_requires_phone_digits(client, seed):
             "full_name": "Абитуриент",
             "birth_date": "2000-01-01",
             "phone": "-------",
+            "email": "applicant@example.test",
             "category": "B",
             "expected_end": str(seed.group.ends_on),
         },
@@ -46,6 +48,7 @@ def test_minor_requires_guardian_and_medical_validity(client, seed, clock):
         "/applications",
         {
             "full_name": "Несовершеннолетний",
+            "email": "minor@example.test",
             "birth_date": "2009-12-31",
             "phone": "+79001234568",
             "category": "B",
@@ -197,6 +200,7 @@ def test_rejected_application_is_deleted_after_30_days(client, seed, clock, engi
         "/applications",
         {
             "full_name": "Отклонённая заявка",
+            "email": "rejected@example.test",
             "birth_date": "2000-01-01",
             "phone": "+79001234568",
             "category": "B",
