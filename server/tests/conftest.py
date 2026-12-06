@@ -222,12 +222,16 @@ def seed(engine, clock):
 @pytest.fixture
 def app(engine, clock, storage, seed):
     settings = Settings(
-        database_url=os.environ["TEST_DATABASE_URL"],
+        database_url=os.environ["TEST_APP_DATABASE_URL"],
         allowed_origins=["https://school.test"],
         cookie_secure=True,
     )
 
-    return create_app(settings, engine, clock, storage, StubRenderer())
+    app_engine = create_engine(settings.database_url, pool_pre_ping=True)
+
+    yield create_app(settings, app_engine, clock, storage, StubRenderer())
+
+    app_engine.dispose()
 
 
 @pytest.fixture

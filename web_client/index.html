@@ -69,9 +69,9 @@
               </div>
             </div>
             <div class="field">
-              <label for="apply-email">Электронная почта</label>
+              <label for="apply-email">Электронная почта <span class="star">*</span></label>
               <div>
-                <input id="apply-email" type="email" autocomplete="email" />
+                <input id="apply-email" type="email" autocomplete="email" required />
                 <p class="field-error" id="apply-error-email"></p>
               </div>
             </div>
@@ -87,7 +87,7 @@
           <h3>Заявка зарегистрирована</h3>
           <p>Номер заявки: <strong id="apply-result-number"></strong></p>
           <p>Статус: <span id="apply-result-status"></span></p>
-          <p class="hint">Администратор проверит заявку и свяжется с вами по указанному телефону.</p>
+          <p class="hint">На указанную почту придёт приглашение с адресом автошколы и списком документов для оформления.</p>
           <div class="actions">
             <button type="button" class="button" id="apply-again">Подать ещё одну заявку</button>
           </div>

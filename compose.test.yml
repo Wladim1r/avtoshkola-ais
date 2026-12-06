@@ -1,5 +1,6 @@
 services:
   db:
+    ports: !reset []
     command:
       - postgres
       - -c
@@ -27,6 +28,7 @@ services:
     environment:
       DATABASE_URL: postgresql+psycopg://school:${POSTGRES_PASSWORD}@db:5432/school
       TEST_DATABASE_URL: postgresql+psycopg://school:${POSTGRES_PASSWORD}@db:5432/school
+      TEST_APP_DATABASE_URL: postgresql+psycopg://school_app:${SCHOOL_APP_PASSWORD:?Set SCHOOL_APP_PASSWORD}@db:5432/school
       S3_ENDPOINT: http://s3:9000
       S3_BUCKET: school-tests
       TEMPLATES_DIR: /app/templates/docx
@@ -36,7 +38,7 @@ services:
       BACKUP_S3_BUCKET: school-test-backups
     command: [pytest, --cov=app, --cov-report=term-missing, --cov-fail-under=50]
     depends_on:
-      migrate:
+      db-access:
         condition: service_completed_successfully
       mail:
         condition: service_started

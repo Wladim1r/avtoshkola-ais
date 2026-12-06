@@ -30,7 +30,12 @@ function validate(): Record<string, string> {
   else if (end <= new Date()) errors.expected_end = 'Дата окончания обучения должна быть в будущем';
 
   const email = value('apply-email');
-  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.email = 'Проверьте адрес электронной почты';
+
+  if (!email) {
+    errors.email = 'Укажите электронную почту для приглашения в автошколу';
+  } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    errors.email = 'Проверьте адрес электронной почты';
+  }
 
   // Правило автошколы: к окончанию обучения ученик должен быть достаточно взрослым для своей категории.
   if (birth && end) {
@@ -88,7 +93,7 @@ async function send(): Promise<void> {
   }
 
   try {
-    const application = await api<Application>('POST', '/applications', readForm('apply', FIELDS, ['email']));
+    const application = await api<Application>('POST', '/applications', readForm('apply', FIELDS));
     show('apply-form', false);
     show('apply-result', true);
     text('apply-result-number', application.number);

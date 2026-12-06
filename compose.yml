@@ -79,14 +79,35 @@ services:
         condition: service_started
     restart: "no"
 
+  db-access:
+    image: postgres:17
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      PGHOST: db
+      PGDATABASE: school
+      PGUSER: school
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+      SCHOOL_APP_PASSWORD: ${SCHOOL_APP_PASSWORD:?Set SCHOOL_APP_PASSWORD}
+    volumes:
+      - ./db-access:/sql:ro
+    command: [psql, -X, -f, /sql/roles.sql]
+    restart: "no"
+
   api:
     <<: *app
+    environment:
+      DATABASE_URL: postgresql+psycopg://school_app@db:5432/school
+      PGPASSWORD: ${SCHOOL_APP_PASSWORD:?Set SCHOOL_APP_PASSWORD}
+      POSTGRES_PASSWORD: ""
+      S3_ENDPOINT: http://s3:9000
     volumes:
       - ./server/templates/emails:/app/templates/emails:ro
     ports:
       - 127.0.0.1:8000:8000
     depends_on:
-      migrate:
+      db-access:
         condition: service_completed_successfully
     healthcheck:
       test: [CMD, curl, -fsS, http://localhost:8000/health]
@@ -98,7 +119,7 @@ services:
     <<: *app
     command: [python, -m, app.worker]
     depends_on:
-      migrate:
+      db-access:
         condition: service_completed_successfully
 
   backup:
@@ -111,7 +132,9 @@ services:
         condition: service_started
 
   nginx:
-    build: deploy/nginx
+    build:
+      context: .
+      dockerfile: deploy/nginx/Dockerfile
     ports:
       - 8443:443
     volumes:
@@ -126,6 +149,21 @@ services:
     ports:
       - 127.0.0.1:8025:8025
     restart: unless-stopped
+
+  db-demo:
+    image: postgres:17
+    profiles: [demo]
+    depends_on:
+      db-access:
+        condition: service_completed_successfully
+    environment:
+      PGHOST: db
+      PGDATABASE: school
+      PGUSER: school_app
+      PGPASSWORD: ${SCHOOL_APP_PASSWORD:?Set SCHOOL_APP_PASSWORD}
+    volumes:
+      - ./db-access:/sql:ro
+    command: [psql, -X, -f, /sql/demo.sql]
 
 volumes:
   database:

@@ -24,3 +24,8 @@ backend-image:
   stage: build
   script:
     - docker build --target runtime -f server/Dockerfile -t avtoshkola-backend:$CI_COMMIT_SHORT_SHA .
+
+web-image:
+  stage: build
+  script:
+    - docker build -f deploy/nginx/Dockerfile -t avtoshkola-web:$CI_COMMIT_SHORT_SHA .

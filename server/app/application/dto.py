@@ -18,7 +18,9 @@ from app.domain.entities import (
 )
 
 type Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=255)]
-type Email = Annotated[str, StringConstraints(pattern=r"^[^\s@]+@[^\s@]+\.[^\s@]+$", max_length=254)]
+type Email = Annotated[
+    str, StringConstraints(pattern=r"^[^\s@]+@[^\s@]+\.[^\s@]+$", max_length=254)
+]
 type Password = Annotated[str, Field(min_length=12, max_length=72)]
 type Hours = Annotated[int, Field(ge=1, le=999)]
 type Money = Annotated[Decimal, Field(gt=0, max_digits=12, decimal_places=2)]
