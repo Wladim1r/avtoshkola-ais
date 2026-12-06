@@ -15,12 +15,12 @@ from sqlalchemy import create_engine, text
 from sqlalchemy.exc import IntegrityError
 
 from app.adapters.database import SqlUnitOfWork
+from app.adapters.demo_clock import configured_clock
 from app.adapters.external import (
     BcryptHasher,
     DocxRenderer,
     FileEmailRenderer,
     S3Storage,
-    SystemClock,
 )
 from app.api import administration, auth, documents, enrollment, lessons, reference
 from app.application.dto import ErrorResponse
@@ -55,7 +55,7 @@ def create_app(settings=None, engine=None, clock=None, storage=None, renderer=No
     app.state.settings = settings
     app.state.engine = engine
     app.state.uow_factory = partial(SqlUnitOfWork, engine)
-    app.state.clock = clock or SystemClock()
+    app.state.clock = clock or configured_clock(settings)
     app.state.timezone = ZoneInfo(settings.timezone)
     app.state.hasher = BcryptHasher()
     app.state.storage = storage or S3Storage(settings)
@@ -96,6 +96,7 @@ def create_app(settings=None, engine=None, clock=None, storage=None, renderer=No
         requests_total.labels(request.method, path, response.status_code).inc()
         request_duration.labels(request.method, path).observe(perf_counter() - started)
         response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["X-School-Time"] = app.state.clock.now().isoformat()
 
         if request.url.path.startswith("/api/"):
             response.headers["Cache-Control"] = "no-store"

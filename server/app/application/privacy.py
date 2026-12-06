@@ -270,7 +270,27 @@ class PrivacyService(UseCase):
 
         related_ids.add(evidence.id)
 
-    def retention(self):
+    def retention_expired(self, contract: Contract, minutes: int | None) -> bool:
+        if contract.ended_on is None:
+            return False
+
+        if minutes is None:
+            return add_months(contract.ended_on, 120) <= self.today()
+
+        events = self.repo.find(AuditEntry, entity_id=contract.id, action="contract_terminated")
+
+        for student in self.repo.find(Student, contract_id=contract.id):
+            events.extend(
+                self.repo.find(AuditEntry, entity_id=student.id, action="student_graduated")
+            )
+
+        for event in events:
+            if event.created_at + timedelta(minutes=minutes) <= self.clock.now():
+                return True
+
+        return False
+
+    def retention(self, minutes: int | None = None):
         self.repo.lock_schedule()
 
         for application in self.repo.find(Application, anonymized=False):
@@ -288,7 +308,7 @@ class PrivacyService(UseCase):
             contracts = self.repo.find(Contract, application_id=application.id)
 
             for contract in contracts:
-                if contract.ended_on and add_months(contract.ended_on, 120) <= self.today():
+                if self.retention_expired(contract, minutes):
                     self.anonymize(application)
 
                     break

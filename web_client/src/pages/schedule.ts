@@ -7,7 +7,7 @@
 
 import { ApiError, api, query, uploadEvidence } from '../api';
 import { action, badge, button, chosen, clearMessage, click, element, file, on, options, radioList, resetForm, setValue, show, showFields, showKind, submit, table, text, value } from '../dom';
-import { LESSON_KIND, LESSON_STATUS, label, localInput, moscowDateTime, moscowDateTimeInput, moscowToday, ruDateTime, ruTime, weekOf } from '../format';
+import { LESSON_KIND, LESSON_STATUS, label, localInput, moscowDateTime, moscowDateTimeInput, moscowToday, ruDateTime, ruTime, schoolNow, weekOf } from '../format';
 import { me } from '../session';
 import type { Absence, Account, AttendanceView, Car, Classroom, Instructor, Lesson, ProgressRow, Slot, Student, StudyGroup } from '../types';
 
@@ -221,7 +221,7 @@ function drawActions(): void {
   const role = me()?.role;
   const planned = lesson.status === 'planned';
   const driving = lesson.kind === 'driving';
-  const ended = new Date(lesson.ends_at) <= new Date();
+  const ended = new Date(lesson.ends_at) <= schoolNow();
 
   // Теорию переносит и отменяет только администратор, вождение — ещё и сам ученик.
   if (planned && (role === 'admin' || (driving && role === 'student'))) {

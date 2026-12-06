@@ -1,0 +1,72 @@
+x-demo-environment: &demo-environment
+  DEMO_CLOCK_FILE: /app/demo/clock.json
+  DEMO_RETENTION_MINUTES: ${DEMO_RETENTION_MINUTES:-5}
+
+services:
+  demo-clock:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+      target: runtime
+    env_file: [.env]
+    environment: *demo-environment
+    volumes:
+      - demo-time:/app/demo
+    command: [python, -m, app.demo, init, --at, "2026-12-07T09:15:00+03:00"]
+    restart: "no"
+
+  api:
+    environment:
+      <<: *demo-environment
+      ALLOWED_ORIGINS: '["https://localhost:8543"]'
+    ports: !override
+      - 127.0.0.1:8100:8000
+    volumes:
+      - demo-time:/app/demo:ro
+    depends_on:
+      demo-clock:
+        condition: service_completed_successfully
+
+  worker:
+    environment: *demo-environment
+    volumes:
+      - demo-time:/app/demo:ro
+    depends_on:
+      demo-clock:
+        condition: service_completed_successfully
+
+  nginx:
+    ports: !override
+      - 127.0.0.1:8543:443
+
+  db:
+    ports: !override
+      - 127.0.0.1:5767:5432
+    command:
+      - postgres
+      - -c
+      - shared_preload_libraries=pg_cron
+      - -c
+      - cron.database_name=school
+      - -c
+      - cron.timezone=Europe/Moscow
+      - -c
+      - archive_mode=off
+
+  s3:
+    ports: !override
+      - 127.0.0.1:9101:9001
+
+  mail:
+    ports: !override
+      - 127.0.0.1:8125:8025
+
+  grafana:
+    ports: !override
+      - 127.0.0.1:3100:3000
+
+  backup:
+    profiles: [backup]
+
+volumes:
+  demo-time:

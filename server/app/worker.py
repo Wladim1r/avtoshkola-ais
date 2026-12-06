@@ -6,7 +6,8 @@ from zoneinfo import ZoneInfo
 from sqlalchemy import create_engine
 
 from app.adapters.database import SqlUnitOfWork
-from app.adapters.external import S3Storage, SmtpMailer, SystemClock
+from app.adapters.demo_clock import configured_clock
+from app.adapters.external import S3Storage, SmtpMailer
 from app.application.privacy import PrivacyService
 from app.domain.entities import MaintenanceTask, StorageDeletion
 from app.settings import Settings
@@ -14,7 +15,7 @@ from app.settings import Settings
 logger = logging.getLogger(__name__)
 
 
-def run_once(engine, clock, timezone, storage, mailer):
+def run_once(engine, clock, timezone, storage, mailer, retention_minutes=None):
     now = clock.now()
     local = now.astimezone(timezone)
 
@@ -35,11 +36,16 @@ def run_once(engine, clock, timezone, storage, mailer):
         uow.commit()
 
     with SqlUnitOfWork(engine) as uow:
+        privacy = PrivacyService(uow, clock, timezone, None)
+
+        if retention_minutes:
+            privacy.retention(retention_minutes)
+
         for task in uow.repository.find(MaintenanceTask, status="pending"):
             task = uow.repository.get(MaintenanceTask, task.id, lock=True)
 
             if task.status == "pending" and task.due_on <= local.date():
-                PrivacyService(uow, clock, timezone, None).retention()
+                privacy.retention(retention_minutes)
                 task.status = "done"
 
         uow.commit()
@@ -56,14 +62,16 @@ def main():
     logging.basicConfig(level=logging.INFO)
     settings = Settings()
     engine = create_engine(settings.database_url, pool_pre_ping=True)
-    clock = SystemClock()
+    clock = configured_clock(settings)
     timezone = ZoneInfo(settings.timezone)
     storage = S3Storage(settings)
     mailer = SmtpMailer(settings)
 
     while True:
         try:
-            run_once(engine, clock, timezone, storage, mailer)
+            run_once(
+                engine, clock, timezone, storage, mailer, settings.demo_retention_minutes or None
+            )
         except Exception as error:
             logger.error("Background cycle failed: %s", type(error).__name__)
 

@@ -11,7 +11,9 @@ WORKDIR /app
 COPY server/requirements.lock /app/requirements.lock
 
 RUN pip install --no-cache-dir -r requirements.lock \
-    && useradd --create-home --uid 10001 school
+    && useradd --create-home --uid 10001 school \
+    && mkdir /app/demo \
+    && chown school:school /app/demo
 
 COPY server/pyproject.toml server/alembic.ini /app/
 COPY server/app /app/app

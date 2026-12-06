@@ -1,3 +1,6 @@
+from typing import Self
+
+from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -30,3 +33,12 @@ class Settings(BaseSettings):
     backup_s3_key: str = ""
     backup_s3_key_secret: str = ""
     backup_s3_region: str = "us-east-1"
+    demo_clock_file: str = ""
+    demo_retention_minutes: int = Field(default=0, ge=0)
+
+    @model_validator(mode="after")
+    def validate_demo(self) -> Self:
+        if self.demo_retention_minutes and not self.demo_clock_file:
+            raise ValueError("Ускоренное обезличивание требует демонстрационные часы")
+
+        return self

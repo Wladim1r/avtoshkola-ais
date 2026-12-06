@@ -2,6 +2,22 @@
 
 export type Dictionary = Record<string, string>;
 
+let schoolTimeOffset = 0;
+
+export function synchronizeSchoolTime(value: string | null): void {
+  if (!value) return;
+
+  const timestamp = Date.parse(value);
+
+  if (!Number.isNaN(timestamp)) {
+    schoolTimeOffset = timestamp - Date.now();
+  }
+}
+
+export function schoolNow(): Date {
+  return new Date(Date.now() + schoolTimeOffset);
+}
+
 // Сервер хранит статусы и виды короткими кодами. Эти словари превращают код в русское название.
 export const ROLE: Dictionary = {
   admin: 'Администратор',
@@ -133,7 +149,7 @@ function dayOf(date: Date): string {
 
 /** Сегодняшняя дата по московскому времени в виде "2026-12-05". */
 export function moscowToday(): string {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: MOSCOW, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  return new Intl.DateTimeFormat('en-CA', { timeZone: MOSCOW, year: 'numeric', month: '2-digit', day: '2-digit' }).format(schoolNow());
 }
 
 /** "2026-12-05" → "05.12.2026". */

@@ -2,7 +2,7 @@
 
 import { api } from '../api';
 import { badge, element, message, on, putInto, readForm, show, text, value } from '../dom';
-import { APPLICATION_STATUS, ageOn, parseDay, plural } from '../format';
+import { APPLICATION_STATUS, ageOn, parseDay, plural, schoolNow } from '../format';
 import type { Application } from '../types';
 
 const FIELDS = ['full_name', 'birth_date', 'phone', 'category', 'expected_end', 'email'];
@@ -22,12 +22,12 @@ function validate(): Record<string, string> {
   if (!value('apply-full_name')) errors.full_name = 'Укажите фамилию, имя и отчество';
 
   if (!birth) errors.birth_date = 'Укажите дату рождения';
-  else if (birth > new Date()) errors.birth_date = 'Дата рождения не может быть в будущем';
+  else if (birth > schoolNow()) errors.birth_date = 'Дата рождения не может быть в будущем';
 
   if (!/^\+?[0-9]{7,15}$/.test(value('apply-phone'))) errors.phone = 'Телефон: от 7 до 15 цифр, можно с плюсом в начале';
 
   if (!end) errors.expected_end = 'Укажите, к какой дате должно закончиться обучение';
-  else if (end <= new Date()) errors.expected_end = 'Дата окончания обучения должна быть в будущем';
+  else if (end <= schoolNow()) errors.expected_end = 'Дата окончания обучения должна быть в будущем';
 
   const email = value('apply-email');
 
@@ -68,7 +68,7 @@ function showAge(): void {
     return;
   }
 
-  const now = ageOn(birth, new Date());
+  const now = ageOn(birth, schoolNow());
   text(
     'apply-age',
     `Сейчас ${now} ${plural(now, ['год', 'года', 'лет'])}, на дату окончания обучения будет ${ageOn(birth, end)}. ` +

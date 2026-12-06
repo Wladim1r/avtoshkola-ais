@@ -1,4 +1,5 @@
 import type { Evidence, Slot, ValidationIssue } from './types';
+import { synchronizeSchoolTime } from './format';
 
 // Все запросы уходят на тот же адрес, что и сама страница, — их пересылает
 // бэкенду прокси из vite.config.ts. Поэтому cookie сессии работают без лишних настроек.
@@ -53,6 +54,8 @@ async function send(method: string, path: string, body?: unknown): Promise<Respo
   } catch {
     throw new ApiError(0, 'Сервер недоступен. Проверьте, запущен ли бэкенд.');
   }
+
+  synchronizeSchoolTime(response.headers.get('X-School-Time'));
 
   if (response.ok) return response;
 
