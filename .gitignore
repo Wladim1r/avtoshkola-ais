@@ -8,3 +8,7 @@ __pycache__/
 htmlcov/
 *.egg-info/
 .DS_Store
+
+# веб-клиент
+node_modules/
+web_client/dist/
