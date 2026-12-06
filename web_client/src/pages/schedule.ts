@@ -6,7 +6,7 @@
 //   ученик         — видит своё расписание, сам записывается на вождение, переносит его и отменяет.
 
 import { ApiError, api, query, uploadEvidence } from '../api';
-import { action, badge, button, chosen, click, element, file, on, options, radioList, resetForm, setValue, show, showFields, showKind, submit, table, text, value } from '../dom';
+import { action, badge, button, chosen, clearMessage, click, element, file, on, options, radioList, resetForm, setValue, show, showFields, showKind, submit, table, text, value } from '../dom';
 import { LESSON_KIND, LESSON_STATUS, label, localInput, moscowDateTime, moscowDateTimeInput, moscowToday, ruDateTime, ruTime, weekOf } from '../format';
 import { me } from '../session';
 import type { Absence, Account, AttendanceView, Car, Classroom, Instructor, Lesson, ProgressRow, Slot, Student, StudyGroup } from '../types';
@@ -229,7 +229,7 @@ function drawActions(): void {
   }
 
   // Занятие закрывают администратор и инструктор, но только после его окончания.
-  if (planned && ended && (role === 'admin' || role === 'instructor')) {
+  if (planned && ended && (role === 'admin' || (role === 'instructor' && driving))) {
     box.append(action('Провести занятие', MESSAGE, prepareCompletion, 'button button--primary'));
   } else if (planned && role === 'instructor' && !driving) {
     box.append('Теорию закрывает администратор: нужна подписанная ведомость.');
@@ -291,6 +291,15 @@ async function prepareCompletion(): Promise<null> {
 export async function loadSchedule(account: Account | null): Promise<void> {
   if (!account) return;
 
+  clearMessage(MESSAGE);
+  resetForm('sched-book-form');
+  setValue('sched-kind', 'driving');
+  opened = null;
+  bookingSlots = [];
+  moveSlots = [];
+  names.clear();
+  openForm('');
+
   const admin = account.role === 'admin';
   text('sched-lead', LEAD[account.role]);
   show('sched-book-form', admin || account.role === 'student');
@@ -298,16 +307,16 @@ export async function loadSchedule(account: Account | null): Promise<void> {
   show('sched-absences-card', account.role === 'instructor');
   show('sched-lesson-card', false);
 
-  [instructors, cars, groups, students] = await Promise.all([
+  [instructors, cars, groups, students, classrooms] = await Promise.all([
     api<Instructor[]>('GET', '/instructors'),
     api<Car[]>('GET', '/cars'),
     api<StudyGroup[]>('GET', '/groups'),
     admin ? api<Student[]>('GET', '/students' + query({ limit: '200' })) : Promise.resolve([]),
+    api<Classroom[]>('GET', '/classrooms'),
   ]);
 
   if (admin) {
     // Имена учеников берём из отчёта об успеваемости: один запрос вместо запроса на каждого.
-    classrooms = await api<Classroom[]>('GET', '/classrooms');
     const rows = await api<ProgressRow[]>('GET', '/reports/progress');
     names = new Map(rows.map((row) => [row.student_id, row.full_name]));
   }

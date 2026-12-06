@@ -19,12 +19,14 @@ from app.application.dto import (
 )
 from app.application.reference import ReferenceService
 from app.domain.entities import (
+    Attendance,
     Car,
     Category,
     Classroom,
     Curriculum,
     Instructor,
     InstructorAbsence,
+    Lesson,
     Maintenance,
     Policy,
     Role,
@@ -178,9 +180,23 @@ def delete_maintenance(maintenance_id: UUID, request: Request, uow: Uow, actor: 
 
 @router.get("/classrooms", response_model=list[Classroom])
 def classrooms(uow: Uow, actor: Actor):
-    require(actor.role == Role.ADMIN, "Недостаточно прав", 403)
+    require(actor.role in (Role.ADMIN, Role.INSTRUCTOR, Role.STUDENT), "Недостаточно прав", 403)
 
-    return uow.repository.find(Classroom)
+    rooms = uow.repository.find(Classroom)
+
+    if actor.role == Role.ADMIN:
+        return rooms
+
+    if actor.role == Role.INSTRUCTOR:
+        lessons = uow.repository.find(Lesson, instructor_id=actor.instructor_id)
+    else:
+        attendance = uow.repository.find(Attendance, student_id=actor.student_id)
+        lesson_ids = {record.lesson_id for record in attendance}
+        lessons = [lesson for lesson in uow.repository.find(Lesson) if lesson.id in lesson_ids]
+
+    room_ids = {lesson.classroom_id for lesson in lessons}
+
+    return [room for room in rooms if room.id in room_ids]
 
 
 @router.post("/classrooms", response_model=Classroom, status_code=201)

@@ -11,7 +11,7 @@ from app.domain.entities import (
     Payment,
 )
 from tests.conftest import PASSWORD
-from tests.helpers import complete_training, post, upload
+from tests.helpers import complete_training, driving, pass_exams, post, upload
 
 
 def test_exam_attempt_limits_workdays_supplement_and_annul(client, seed, clock):
@@ -176,3 +176,62 @@ def test_reports_use_confirmed_payments_and_attendance(client, seed, clock):
     assert client.get("/api/v1/reports/funnel", params=params).status_code == 200
     assert client.get("/api/v1/reports/progress").json()[0]["progress"]["eligible"]
     assert client.get("/api/v1/reports/signals").status_code == 200
+
+
+def test_certificate_must_be_voided_before_exam_annulment(client, seed, clock):
+    complete_training(client, seed, clock)
+    pass_exams(client, seed, clock)
+    attempts = client.get(f"/api/v1/students/{seed.student.id}/exams").json()
+    document = post(
+        client, "/documents/certificate/render", {"contract_id": str(seed.contract.id)}, 201
+    )
+    attempt = next(a for a in attempts if a["kind"] == "driving")
+    post(client, f"/exams/{attempt['id']}/annul", {"reason": "Ошибка ведомости"}, 422)
+    post(client, f"/documents/{document['id']}/void", {"reason": "Ошибка ведомости"})
+    post(client, f"/exams/{attempt['id']}/annul", {"reason": "Ошибка ведомости"})
+    post(client, f"/students/{seed.student.id}/graduate", {}, 422)
+    post(client, "/documents/certificate/render", {"contract_id": str(seed.contract.id)}, 422)
+
+
+def test_partial_training_refund_cancels_future_lessons_and_allows_group_close(
+    client, seed, clock
+):
+    evidence = upload(client, "payment", clock, seed.application.id)
+    post(
+        client,
+        f"/contracts/{seed.contract.id}/payments",
+        {
+            "amount": "10000",
+            "paid_on": str(clock.now().date()),
+            "reference": "Оплата полного курса",
+            "evidence_id": evidence,
+        },
+        201,
+    )
+    post(client, f"/groups/{seed.group.id}/close", {}, 422)
+    done = post(client, "/lessons", driving(seed, clock), 201)
+    future_data = driving(seed, clock)
+    future_data["starts_at"] = (clock.now() + timedelta(days=1, hours=3)).isoformat()
+    future = post(client, "/lessons", future_data, 201)
+    clock.value = clock.value.replace(hour=13)
+    post(
+        client,
+        f"/lessons/{done['id']}/complete",
+        {"attendance": [{"student_id": str(seed.student.id), "present": True}]},
+    )
+    termination = upload(client, "termination", clock, seed.application.id)
+    data = {"evidence_id": termination, "reason": "Расторжение после половины курса"}
+    post(client, f"/contracts/{seed.contract.id}/terminate", data, 422)
+    data["refund_reference"] = "Возврат по чеку 1"
+    result = post(client, f"/contracts/{seed.contract.id}/terminate", data)
+    assert result["refund"] == "5000.00"
+    lessons = client.get(
+        "/api/v1/lessons",
+        params={
+            "starts_at": clock.now().replace(hour=0).isoformat(),
+            "ends_at": (clock.now() + timedelta(days=2)).isoformat(),
+        },
+    ).json()
+    assert next(item for item in lessons if item["id"] == future["id"])["status"] == "cancelled"
+    result = post(client, f"/groups/{seed.group.id}/close", {})
+    assert result["closed"]

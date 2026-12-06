@@ -60,6 +60,7 @@ export interface Payment {
 
 export interface Student {
   id: string;
+  archive_year: number;
   application_id: string;
   contract_id: string;
   group_id: string;

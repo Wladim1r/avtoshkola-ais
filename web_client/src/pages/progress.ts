@@ -63,7 +63,13 @@ async function openStudent(id: string): Promise<void> {
       { title: 'Результат', cell: (exam) => (exam.annulled_reason ? 'Аннулирован' : exam.passed ? 'Сдано' : 'Не сдано') },
       {
         title: '',
-        cell: (exam) => (isAdmin() && !exam.annulled_reason ? action('Аннулировать', MESSAGE, () => annul(exam)) : null),
+        cell: (exam) => {
+          if (!isAdmin() || file.student.archive_year !== 0 || exam.annulled_reason) {
+            return null;
+          }
+
+          return action('Аннулировать', MESSAGE, () => annul(exam));
+        },
       },
     ],
     exams,

@@ -10,6 +10,7 @@ from sqlalchemy import (
     Enum,
     ForeignKey,
     ForeignKeyConstraint,
+    Index,
     Integer,
     MetaData,
     Numeric,
@@ -368,7 +369,7 @@ register(
     reference("created_by", "account"),
     Column("application_id", Uuid, nullable=True, index=True),
     Column("created_at", DateTime(timezone=True), nullable=False),
-    UniqueConstraint("key"),
+    Index("evidence_key_unique", "key", unique=True, postgresql_where=text("key <> ''")),
 )
 
 register(
