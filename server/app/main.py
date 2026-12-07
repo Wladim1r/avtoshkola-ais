@@ -14,8 +14,8 @@ from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_
 from sqlalchemy import create_engine, text
 from sqlalchemy.exc import IntegrityError
 
+from app.adapters.clock import configured_clock
 from app.adapters.database import SqlUnitOfWork
-from app.adapters.demo_clock import configured_clock
 from app.adapters.external import (
     BcryptHasher,
     DocxRenderer,

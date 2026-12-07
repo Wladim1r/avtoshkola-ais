@@ -5,8 +5,8 @@ from zoneinfo import ZoneInfo
 
 from sqlalchemy import create_engine
 
+from app.adapters.clock import configured_clock
 from app.adapters.database import SqlUnitOfWork
-from app.adapters.demo_clock import configured_clock
 from app.adapters.external import S3Storage, SmtpMailer
 from app.application.privacy import PrivacyService
 from app.domain.entities import MaintenanceTask, StorageDeletion
@@ -70,7 +70,7 @@ def main():
     while True:
         try:
             run_once(
-                engine, clock, timezone, storage, mailer, settings.demo_retention_minutes or None
+                engine, clock, timezone, storage, mailer, settings.retention_minutes or None
             )
         except Exception as error:
             logger.error("Background cycle failed: %s", type(error).__name__)

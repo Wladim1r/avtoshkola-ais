@@ -33,12 +33,18 @@ class Settings(BaseSettings):
     backup_s3_key: str = ""
     backup_s3_key_secret: str = ""
     backup_s3_region: str = "us-east-1"
-    demo_clock_file: str = ""
-    demo_retention_minutes: int = Field(default=0, ge=0)
+    clock_file: str = ""
+    retention_minutes: int = Field(default=0, ge=0)
 
     @model_validator(mode="after")
-    def validate_demo(self) -> Self:
-        if self.demo_retention_minutes and not self.demo_clock_file:
-            raise ValueError("Ускоренное обезличивание требует демонстрационные часы")
+    def validate_settings(self) -> Self:
+        if not self.backup_s3_key:
+            self.backup_s3_key = self.s3_access_key
+
+        if not self.backup_s3_key_secret:
+            self.backup_s3_key_secret = self.s3_secret_key
+
+        if self.retention_minutes and not self.clock_file:
+            raise ValueError("Ускоренное обезличивание требует CLOCK_FILE")
 
         return self

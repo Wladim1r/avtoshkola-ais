@@ -4,8 +4,8 @@ from zoneinfo import ZoneInfo
 import pytest
 from pydantic import ValidationError
 
+from app.adapters.clock import AdjustableClock, configured_clock
 from app.adapters.database import SqlUnitOfWork
-from app.adapters.demo_clock import DemoClock, configured_clock
 from app.adapters.external import SystemClock
 from app.domain.entities import Application, StorageDeletion
 from app.settings import Settings
@@ -13,24 +13,39 @@ from app.worker import run_once
 from tests.helpers import complete_training, pass_exams, post, upload
 
 
-def test_demo_clock_keeps_running_and_can_advance(tmp_path, clock):
-    demo = DemoClock(str(tmp_path / "clock.json"), clock)
+def test_clock_keeps_running_and_can_advance(tmp_path, clock):
+    adjustable = AdjustableClock(str(tmp_path / "clock.json"), clock)
+    assert adjustable.now() == clock.now()
+
     start = datetime.fromisoformat("2026-12-07T09:15:00+03:00")
-    demo.set(start)
+    adjustable.set(start)
     clock.value += timedelta(minutes=3)
-    assert demo.now() == start + timedelta(minutes=3)
-    demo.set(demo.now() + timedelta(hours=4))
+    assert adjustable.now() == start + timedelta(minutes=3)
+
+    adjustable.set(adjustable.now() + timedelta(hours=4))
     clock.value += timedelta(seconds=7)
-    assert demo.now() == start + timedelta(hours=4, minutes=3, seconds=7)
+    assert adjustable.now() == start + timedelta(hours=4, minutes=3, seconds=7)
+
+
+def test_backups_use_storage_credentials_by_default():
+    settings = Settings(
+        s3_access_key="storage-key",
+        s3_secret_key="storage-secret",
+        backup_s3_key="",
+        backup_s3_key_secret="",
+    )
+
+    assert settings.backup_s3_key == "storage-key"
+    assert settings.backup_s3_key_secret == "storage-secret"
 
 
 def test_short_retention_is_disabled_by_default():
     settings = Settings()
-    assert settings.demo_retention_minutes == 0
+    assert settings.retention_minutes == 0
     assert isinstance(configured_clock(settings), SystemClock)
 
     with pytest.raises(ValidationError):
-        Settings(demo_retention_minutes=5, demo_clock_file="")
+        Settings(retention_minutes=5, clock_file="")
 
 
 def test_frontend_receives_school_time(client, clock):
@@ -39,7 +54,7 @@ def test_frontend_receives_school_time(client, clock):
 
 
 @pytest.mark.parametrize("ending", ["graduate", "terminate"])
-def test_demo_worker_anonymizes_five_minutes_after_completion(
+def test_worker_anonymizes_five_minutes_after_completion(
     client, seed, clock, engine, storage, ending
 ):
     if ending == "graduate":
@@ -56,7 +71,7 @@ def test_demo_worker_anonymizes_five_minutes_after_completion(
         post(
             client,
             f"/contracts/{seed.contract.id}/terminate",
-            {"evidence_id": evidence, "reason": "Демонстрация расторжения"},
+            {"evidence_id": evidence, "reason": "Расторжение договора"},
         )
 
     class Mailer:

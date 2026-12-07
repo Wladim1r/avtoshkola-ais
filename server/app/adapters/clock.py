@@ -8,12 +8,15 @@ from app.domain.rules import require
 from app.settings import Settings
 
 
-class DemoClock(Clock):
+class AdjustableClock(Clock):
     def __init__(self, path: str, real_clock: Clock | None = None):
         self.path = Path(path)
         self.real_clock = real_clock or SystemClock()
 
     def now(self) -> datetime:
+        if not self.path.exists():
+            return self.real_clock.now()
+
         values = json.loads(self.path.read_text())
         virtual = datetime.fromisoformat(values["virtual"])
         recorded = datetime.fromisoformat(values["recorded"])
@@ -30,7 +33,7 @@ class DemoClock(Clock):
 
 
 def configured_clock(settings: Settings) -> Clock:
-    if settings.demo_clock_file:
-        return DemoClock(settings.demo_clock_file)
+    if settings.clock_file:
+        return AdjustableClock(settings.clock_file)
 
     return SystemClock()

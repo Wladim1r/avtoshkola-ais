@@ -16,9 +16,19 @@ backend-tests:
   before_script:
     - cp .env.example .env
   script:
-    - docker compose -p school-test -f compose.yml -f compose.test.yml run --build --rm tests sh -c 'ruff check app tests && mypy app && pytest --cov=app --cov-fail-under=50 && alembic downgrade base && alembic upgrade head'
+    - docker compose -p school-checks up -d --build db-access mail
+    - docker build --target test -f server/Dockerfile -t school-checks .
+    - >-
+      docker run --rm --network school-checks_default --env-file .env
+      -e DATABASE_URL=postgresql+psycopg://school@db:5432/school
+      -e PGPASSWORD=school-local-password
+      -e TEST_DATABASE_URL=postgresql+psycopg://school@db:5432/school
+      -e TEST_APP_DATABASE_URL=postgresql+psycopg://school_app:school-app-password@db:5432/school
+      school-checks sh -c 'ruff check app tests && mypy app
+      && pytest --cov=app --cov-fail-under=50
+      && alembic downgrade base && alembic upgrade head'
   after_script:
-    - docker compose -p school-test -f compose.yml -f compose.test.yml down -v
+    - docker compose -p school-checks down -v
 
 backend-image:
   stage: build
