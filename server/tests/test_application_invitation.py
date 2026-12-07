@@ -19,7 +19,6 @@ def application_data(seed):
         "phone": "+79009991122",
         "email": f"applicant-{uuid4().hex}@example.test",
         "category": "B",
-        "expected_end": str(seed.group.ends_on),
     }
 
 

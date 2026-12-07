@@ -89,7 +89,6 @@ def admit(admin, guest, seed, clock, login="journey-student"):
             "phone": "+79001234599",
             "email": f"{login}@example.test",
             "category": "B",
-            "expected_end": str(seed.group.ends_on),
         },
         201,
     )

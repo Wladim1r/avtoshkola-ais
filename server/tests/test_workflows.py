@@ -15,7 +15,6 @@ def test_application_contract_payment_enrollment(client, seed, clock):
             "birth_date": "2000-01-01",
             "phone": "+79001234568",
             "category": "B",
-            "expected_end": str(seed.group.ends_on),
             "email": "petr@example.test",
         },
         201,

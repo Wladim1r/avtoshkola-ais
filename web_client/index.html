@@ -62,13 +62,6 @@
               </div>
             </div>
             <div class="field">
-              <label for="apply-expected_end">Планируемое окончание обучения <span class="star">*</span></label>
-              <div>
-                <input id="apply-expected_end" type="date" />
-                <p class="field-error" id="apply-error-expected_end"></p>
-              </div>
-            </div>
-            <div class="field">
               <label for="apply-email">Электронная почта <span class="star">*</span></label>
               <div>
                 <input id="apply-email" type="email" autocomplete="email" required />
@@ -77,7 +70,6 @@
             </div>
           </div>
           <p class="hint">На почту придут уведомления о статусе заявки и расписании.</p>
-          <p class="hint" id="apply-age"></p>
           <div class="actions">
             <button type="submit" class="button button--primary">Отправить заявку</button>
           </div>
@@ -87,6 +79,7 @@
           <h3>Заявка зарегистрирована</h3>
           <p>Номер заявки: <strong id="apply-result-number"></strong></p>
           <p>Статус: <span id="apply-result-status"></span></p>
+          <p class="hint" id="apply-result-end"></p>
           <p class="hint">На указанную почту придёт приглашение с адресом автошколы и списком документов для оформления.</p>
           <div class="actions">
             <button type="button" class="button" id="apply-again">Подать ещё одну заявку</button>

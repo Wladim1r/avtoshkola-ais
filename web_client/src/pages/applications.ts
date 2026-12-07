@@ -100,7 +100,8 @@ async function openApplication(id: string): Promise<void> {
   text(
     'apps-summary',
     `Категория ${app.category}, телефон ${app.phone}${app.email ? `, почта ${app.email}` : ''}. ` +
-      `Окончание обучения планируется на ${ruDate(app.expected_end)}.`,
+      'Предварительная дата окончания по ближайшей группе на момент подачи заявки: ' +
+      `${ruDate(app.expected_end)}.`,
   );
   fillForm('apps', app);
   drawSteps(app);

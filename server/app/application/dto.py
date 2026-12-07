@@ -32,7 +32,6 @@ class ApplicationInput:
     birth_date: date
     phone: Annotated[str, StringConstraints(pattern=r"^\+?[0-9]{7,15}$")]
     category: Category
-    expected_end: date
     email: Email
 
 

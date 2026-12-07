@@ -5,13 +5,18 @@ import pytest
 
 from app.adapters.database import SqlUnitOfWork
 from app.application.privacy import PrivacyService
-from app.domain.entities import Application
+from app.domain.entities import Application, Category, StudyGroup
 from tests.helpers import driving, post, theory, upload
 
 
-@pytest.mark.parametrize("category,birth", [("A", "2009-01-01"), ("B", "2010-12-31")])
-def test_application_rejects_insufficient_age(client, clock, category, birth):
-    post(
+@pytest.mark.parametrize("category,birth", [("A", "2009-12-31"), ("B", "2010-12-31")])
+def test_application_rejects_insufficient_age(client, seed, engine, category, birth):
+    with SqlUnitOfWork(engine) as uow:
+        group = uow.repository.get(StudyGroup, seed.group.id)
+        group.category = Category(category)
+        uow.commit()
+
+    response = post(
         client,
         "/applications",
         {
@@ -20,10 +25,10 @@ def test_application_rejects_insufficient_age(client, clock, category, birth):
             "email": "applicant@example.test",
             "phone": "+79001234567",
             "category": category,
-            "expected_end": "2026-12-30",
         },
         422,
     )
+    assert response["message"] == "Недостаточный возраст к окончанию обучения"
 
 
 def test_application_requires_phone_digits(client, seed):
@@ -36,7 +41,6 @@ def test_application_requires_phone_digits(client, seed):
             "phone": "-------",
             "email": "applicant@example.test",
             "category": "B",
-            "expected_end": str(seed.group.ends_on),
         },
         422,
     )
@@ -52,7 +56,6 @@ def test_minor_requires_guardian_and_medical_validity(client, seed, clock):
             "birth_date": "2009-12-31",
             "phone": "+79001234568",
             "category": "B",
-            "expected_end": str(seed.group.ends_on),
         },
         201,
     )
@@ -204,7 +207,6 @@ def test_rejected_application_is_deleted_after_30_days(client, seed, clock, engi
             "birth_date": "2000-01-01",
             "phone": "+79001234568",
             "category": "B",
-            "expected_end": str(seed.group.ends_on),
         },
         201,
     )

@@ -41,14 +41,21 @@ class EnrollmentService(UseCase):
         self.email_renderer = email_renderer
 
     def apply(self, data: ApplicationInput) -> Application:
-        require(data.birth_date <= self.today(), "Дата рождения находится в будущем")
-        require(data.expected_end > self.today(), "Окончание обучения должно быть в будущем")
-        validate_age(data.birth_date, data.category, data.expected_end)
+        today = self.today()
+        require(data.birth_date <= today, "Дата рождения находится в будущем")
+
+        groups = self.repo.find(StudyGroup, category=data.category, closed=False)
+        groups = [group for group in groups if group.starts_on >= today]
+        require(bool(groups), "Набор на выбранную категорию пока не открыт")
+
+        group = min(groups, key=lambda group: (group.starts_on, group.ends_on, group.id))
+        validate_age(data.birth_date, data.category, group.ends_on)
 
         application = self.repo.add(
             Application(
-                number=self.repo.next_number("application", self.today().year),
+                number=self.repo.next_number("application", today.year),
                 created_at=self.clock.now(),
+                expected_end=group.ends_on,
                 **asdict(data),
             )
         )

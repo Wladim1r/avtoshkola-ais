@@ -24,6 +24,7 @@ backend-tests:
       -e PGPASSWORD=school-local-password
       -e TEST_DATABASE_URL=postgresql+psycopg://school@db:5432/school
       -e TEST_APP_DATABASE_URL=postgresql+psycopg://school_app:school-app-password@db:5432/school
+      -e CLOCK_FILE= -e RETENTION_MINUTES=0
       school-checks sh -c 'ruff check app tests && mypy app
       && pytest --cov=app --cov-fail-under=50
       && alembic downgrade base && alembic upgrade head'

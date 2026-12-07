@@ -493,8 +493,11 @@ paths:
       tags:
       - Заявки и обучение
       summary: Apply
-      description: Email обязателен. После сохранения заявки в очередь отправки добавляется
-        письмо с приглашением в автошколу для проверки документов и оформления договора.
+      description: Email обязателен. Плановая дата окончания определяется по ближайшей
+        незакрытой группе выбранной категории с началом сегодня или позже. По ней
+        проверяется возраст. Если подходящей группы нет, заявка не принимается. После
+        сохранения заявки в очередь отправки добавляется письмо с приглашением в автошколу
+        для проверки документов и оформления договора.
       operationId: apply_api_v1_applications_post
       requestBody:
         required: true
@@ -6571,10 +6574,6 @@ components:
           title: Phone
         category:
           $ref: '#/components/schemas/Category'
-        expected_end:
-          type: string
-          format: date
-          title: Expected End
         email:
           $ref: '#/components/schemas/Email'
       type: object
@@ -6583,7 +6582,6 @@ components:
       - birth_date
       - phone
       - category
-      - expected_end
       - email
       title: ApplicationInput
     ApplicationReview:
