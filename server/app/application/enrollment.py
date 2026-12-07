@@ -32,6 +32,15 @@ from app.domain.entities import (
 )
 from app.domain.rules import add_months, age_on, require, validate_age
 
+APPLICATION_STATUS_LABELS = {
+    ApplicationStatus.SUBMITTED: "Подана",
+    ApplicationStatus.REVIEW: "На проверке",
+    ApplicationStatus.INCOMPLETE: "Нужно дозаполнить",
+    ApplicationStatus.REJECTED: "Отклонена",
+    ApplicationStatus.CONTRACT: "К договору",
+    ApplicationStatus.ARCHIVED: "В архиве",
+}
+
 
 class EnrollmentService(UseCase):
     def __init__(self, *args, hasher: PasswordHasher, email_renderer: EmailRenderer, **kwargs):
@@ -134,8 +143,10 @@ class EnrollmentService(UseCase):
         if data.status == ApplicationStatus.REJECTED:
             application.rejected_at = self.today()
 
+        status_label = APPLICATION_STATUS_LABELS[data.status]
+
         self.audit("application_review", application, {"status": data.status})
-        self.notify(application, "Статус заявки", f"Статус заявки: {data.status}.")
+        self.notify(application, "Статус заявки", f"Статус заявки: {status_label}.")
 
         return application
 

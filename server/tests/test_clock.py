@@ -55,10 +55,10 @@ def test_frontend_receives_school_time(client, clock):
 
 @pytest.mark.parametrize("ending", ["graduate", "terminate"])
 def test_worker_anonymizes_five_minutes_after_completion(
-    client, seed, clock, engine, storage, ending
+    client, instructor_client, seed, clock, engine, storage, ending
 ):
     if ending == "graduate":
-        complete_training(client, seed, clock)
+        complete_training(client, seed, clock, instructor_client)
         pass_exams(client, seed, clock)
         document = post(
             client, "/documents/certificate/render", {"contract_id": str(seed.contract.id)}, 201

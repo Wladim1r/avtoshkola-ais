@@ -60,7 +60,11 @@ class DocumentService(UseCase):
         content_type: str,
         signed: bool,
     ) -> Evidence:
-        self.admin()
+        if kind == "theory_statement":
+            self.roles(Role.INSTRUCTOR)
+        else:
+            self.admin()
+
         require(kind in EVIDENCE_KINDS, "Недопустимый вид основания")
         require(signed, "Нужен скан подписанного бумажного оригинала")
         require(issued_on <= self.today(), "Дата основания находится в будущем")

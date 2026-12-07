@@ -76,9 +76,9 @@ def test_application_contract_payment_enrollment(client, seed, clock):
     post(client, f"/contracts/{contract_id}/enroll", credentials, 409)
 
 
-def test_attendance_hours_exams_certificate_archive(client, seed, clock, engine):
+def test_attendance_hours_exams_certificate_archive(client, instructor_client, seed, clock, engine):
     assert not client.get(f"/api/v1/students/{seed.student.id}/progress").json()["eligible"]
-    complete_training(client, seed, clock)
+    complete_training(client, seed, clock, instructor_client)
     progress = client.get(f"/api/v1/students/{seed.student.id}/progress").json()
     assert progress["theory_hours"] == 2
     assert progress["driving_hours"] == 2

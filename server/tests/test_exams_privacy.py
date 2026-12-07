@@ -14,8 +14,8 @@ from tests.conftest import PASSWORD
 from tests.helpers import complete_training, driving, pass_exams, post, upload
 
 
-def test_exam_attempt_limits_workdays_supplement_and_annul(client, seed, clock):
-    complete_training(client, seed, clock)
+def test_exam_attempt_limits_workdays_supplement_and_annul(client, instructor_client, seed, clock):
+    complete_training(client, seed, clock, instructor_client)
     path = f"/students/{seed.student.id}/exams"
 
     for index in range(3):
@@ -153,8 +153,8 @@ def test_privacy_request_blocks_writes_and_retained_data_are_restricted(client, 
     assert client.get("/api/v1/audit").status_code == 200
 
 
-def test_reports_use_confirmed_payments_and_attendance(client, seed, clock):
-    complete_training(client, seed, clock)
+def test_reports_use_confirmed_payments_and_attendance(client, instructor_client, seed, clock):
+    complete_training(client, seed, clock, instructor_client)
     evidence = upload(client, "payment", clock, seed.application.id)
     post(
         client,
@@ -178,8 +178,8 @@ def test_reports_use_confirmed_payments_and_attendance(client, seed, clock):
     assert client.get("/api/v1/reports/signals").status_code == 200
 
 
-def test_certificate_must_be_voided_before_exam_annulment(client, seed, clock):
-    complete_training(client, seed, clock)
+def test_certificate_must_be_voided_before_exam_annulment(client, instructor_client, seed, clock):
+    complete_training(client, seed, clock, instructor_client)
     pass_exams(client, seed, clock)
     attempts = client.get(f"/api/v1/students/{seed.student.id}/exams").json()
     document = post(

@@ -46,13 +46,13 @@ def test_personal_data_correction_unblocks_case_and_updates_account(client, seed
 
 
 def test_multiple_shared_statements_are_erased_after_retention(
-    client, seed, clock, engine, storage
+    client, instructor_client, seed, clock, engine, storage
 ):
     statements = []
 
     for hour in (11, 14):
         lesson = post(client, "/lessons", theory(seed, clock, hour=hour), 201)
-        evidence = upload(client, "theory_statement", clock)
+        evidence = upload(instructor_client, "theory_statement", clock)
         statements.append(evidence)
 
     clock.value = clock.value.replace(hour=13)
@@ -69,7 +69,7 @@ def test_multiple_shared_statements_are_erased_after_retention(
         strict=True,
     ):
         post(
-            client,
+            instructor_client,
             f"/lessons/{lesson['id']}/complete",
             {
                 "attendance": [{"student_id": str(seed.student.id), "present": True}],

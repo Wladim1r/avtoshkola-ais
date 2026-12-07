@@ -1,8 +1,8 @@
 // Страница «Расписание занятий». Доступна администратору, инструктору и ученику.
 //
 // Что можно делать в зависимости от роли:
-//   администратор — записывает на теорию и вождение, переносит, отменяет и проводит любые занятия;
-//   инструктор     — видит свои занятия и отмечает посещаемость после их окончания;
+//   администратор — назначает, переносит и отменяет занятия, закрывает вождение;
+//   инструктор     — закрывает свои занятия; для теории загружает подписанную ведомость;
 //   ученик         — видит своё расписание, сам записывается на вождение, переносит его и отменяет.
 
 import { ApiError, api, query, uploadEvidence } from '../api';
@@ -55,6 +55,9 @@ function describe(lesson: Lesson): string {
 function drawBooking(): void {
   const admin = isAdmin();
   const kind = value('sched-kind');
+  const submitLabel = admin && kind === 'theory' ? 'Создать запись' : 'Записаться';
+
+  text('sched-book-submit', submitLabel);
   showKind('sched-book-form', kind);
   show('sched-find-slots', kind === 'driving');
 
@@ -216,19 +219,24 @@ function drawActions(): void {
   const planned = lesson.status === 'planned';
   const driving = lesson.kind === 'driving';
   const ended = new Date(lesson.ends_at) <= schoolNow();
+  const canComplete =
+    (role === 'instructor' && lesson.instructor_id === me()?.instructor_id) ||
+    (role === 'admin' && driving);
 
   // Теорию переносит и отменяет только администратор, вождение — ещё и сам ученик.
   if (planned && (role === 'admin' || (driving && role === 'student'))) {
     box.append(button('Перенести', prepareMove), button('Отменить', () => openForm('sched-cancel-form'), 'button button--danger'));
   }
 
-  // Занятие закрывают администратор и инструктор, но только после его окончания.
-  if (planned && ended && (role === 'admin' || (role === 'instructor' && driving))) {
+  // Теорию закрывает преподаватель занятия с ведомостью, вождение — ещё и администратор.
+  if (planned && ended && canComplete) {
     box.append(action('Провести занятие', MESSAGE, prepareCompletion, 'button button--primary'));
-  } else if (planned && role === 'instructor' && !driving) {
-    box.append('Теорию закрывает администратор: нужна подписанная ведомость.');
   } else if (planned && ended) {
-    box.append('Отметить посещаемость может администратор или инструктор.');
+    const hint = driving
+      ? 'Отметить посещаемость может администратор или инструктор.'
+      : 'Теорию закрывает преподаватель занятия: он загружает подписанную ведомость.';
+
+    box.append(hint);
   }
 
   if (planned && !ended) box.append('Отметить посещаемость можно после окончания занятия.');
@@ -277,7 +285,7 @@ async function prepareCompletion(): Promise<null> {
     box.append(label);
   }
 
-  // Подписанная ведомость нужна только для теории, и загрузить её может только администратор.
+  // Преподаватель прикладывает подписанную ведомость своего теоретического занятия.
   showFields('sched-statement-box', opened.kind === 'theory');
   return null;
 }

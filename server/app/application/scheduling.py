@@ -362,7 +362,7 @@ class ScheduleService(UseCase):
             self.repo.add(Attendance(lesson_id=new.id, student_id=student.id))
 
         self.audit("lesson_rescheduled", old, {"new_id": str(new.id)})
-        self.notify_lesson(new, students, "Занятие перенесено")
+        self.notify_lesson(new, students, "Занятие перенесено", previous_start=old.starts_at)
 
         return new
 
@@ -396,7 +396,9 @@ class ScheduleService(UseCase):
         lesson = self.repo.get(Lesson, lesson_id, lock=True)
         self.access(lesson, instructor_allowed=True)
 
-        if self.actor.role == Role.ADMIN:
+        if lesson.kind == LessonKind.THEORY:
+            self.roles(Role.INSTRUCTOR)
+        elif self.actor.role == Role.ADMIN:
             self.admin()
 
         require(lesson.status == LessonStatus.PLANNED, "Занятие уже обработано")
@@ -413,7 +415,13 @@ class ScheduleService(UseCase):
 
         if lesson.kind == LessonKind.THEORY:
             require(data.evidence_id is not None, "Нужна подписанная ведомость теории")
-            self.evidence(data.evidence_id, "theory_statement")
+            evidence = self.evidence(data.evidence_id, "theory_statement")
+            require(
+                evidence.created_by == self.actor.id,
+                "Ведомость загружена другим пользователем",
+                403,
+            )
+
             lesson.evidence_id = data.evidence_id
         else:
             require(data.evidence_id is None, "Для журнала вождения основание не требуется")
@@ -435,9 +443,28 @@ class ScheduleService(UseCase):
 
         return lesson
 
-    def notify_lesson(self, lesson: Lesson, students: list[Student], subject: str):
+    def notify_lesson(
+        self,
+        lesson: Lesson,
+        students: list[Student],
+        subject: str,
+        previous_start: datetime | None = None,
+    ):
         local = lesson.starts_at.astimezone(self.timezone)
-        body = f"{subject}. Начало: {local:%d.%m.%Y %H:%M}."
+
+        if previous_start is not None:
+            previous_local = previous_start.astimezone(self.timezone)
+            kind = (
+                "Теоретическое занятие"
+                if lesson.kind == LessonKind.THEORY
+                else "Занятие по вождению"
+            )
+            body = (
+                f"{kind} перенесено с {previous_local:%d.%m.%Y %H:%M} "
+                f"на {local:%d.%m.%Y %H:%M}."
+            )
+        else:
+            body = f"{subject}. Начало: {local:%d.%m.%Y %H:%M}."
 
         for student in students:
             application = self.repo.get(Application, student.application_id)

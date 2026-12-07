@@ -53,14 +53,14 @@ def theory(seed, clock, hour=11):
     }
 
 
-def complete_training(client, seed, clock):
+def complete_training(client, seed, clock, instructor_client):
     theory_lesson = post(client, "/lessons", theory(seed, clock), 201)
     driving_lesson = post(client, "/lessons", driving(seed, clock), 201)
     clock.value = clock.value.replace(hour=13)
-    evidence = upload(client, "theory_statement", clock)
+    evidence = upload(instructor_client, "theory_statement", clock)
     marks = [{"student_id": str(seed.student.id), "present": True}]
     post(
-        client,
+        instructor_client,
         f"/lessons/{theory_lesson['id']}/complete",
         {
             "attendance": marks,

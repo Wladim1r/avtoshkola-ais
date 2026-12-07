@@ -241,3 +241,28 @@ def client(app):
         assert response.status_code == 200, response.text
 
         yield client
+
+
+@pytest.fixture
+def instructor_client(app, engine, seed):
+    with SqlUnitOfWork(engine) as uow:
+        uow.repository.add(
+            Account(
+                login="instructor",
+                password_hash=seed.actor.password_hash,
+                role=Role.INSTRUCTOR,
+                full_name=seed.instructor.full_name,
+                instructor_id=seed.instructor.id,
+                status="active",
+                must_change_password=False,
+            )
+        )
+        uow.commit()
+
+    with TestClient(app, base_url="https://school.test") as client:
+        response = client.post(
+            "/api/v1/auth/login", json={"login": "instructor", "password": PASSWORD}
+        )
+        assert response.status_code == 200, response.text
+
+        yield client

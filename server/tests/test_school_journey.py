@@ -242,7 +242,7 @@ def test_full_journey_all_roles_real_documents_mail_and_archive(
             {"attendance": marks},
             422,
         )
-        theory_evidence = upload(admin, "theory_statement", clock)
+        theory_evidence = upload(instructor, "theory_statement", clock)
         post(
             instructor,
             f"/lessons/{theory_lesson['id']}/complete",

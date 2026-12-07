@@ -1,12 +1,13 @@
 from datetime import UTC, datetime
 from uuid import uuid4
 
+import pytest
 from fastapi.testclient import TestClient
 
 from app.adapters.database import SqlUnitOfWork
 from app.domain.entities import Account, Instructor, Role
 from tests.conftest import PASSWORD
-from tests.helpers import driving, post
+from tests.helpers import driving, post, theory
 
 
 def test_login_lockout_persists_on_error(client, engine, seed):
@@ -87,8 +88,10 @@ def test_student_cannot_access_other_files_or_director_actions(client, seed, clo
     )
 
 
-def test_instructor_only_completes_own_lessons(client, seed, clock, engine):
-    lesson = post(client, "/lessons", driving(seed, clock), 201)
+@pytest.mark.parametrize("kind", ["driving", "theory"])
+def test_instructor_only_completes_own_lessons(client, seed, clock, engine, kind):
+    data = theory(seed, clock) if kind == "theory" else driving(seed, clock)
+    lesson = post(client, "/lessons", data, 201)
 
     with SqlUnitOfWork(engine) as uow:
         other = uow.repository.add(Instructor(full_name="Другой", email=None, categories=["B"]))
