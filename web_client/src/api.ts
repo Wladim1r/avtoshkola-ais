@@ -52,7 +52,7 @@ async function send(method: string, path: string, body?: unknown): Promise<Respo
   try {
     response = await fetch(`${BASE}${path}`, options);
   } catch {
-    throw new ApiError(0, 'Сервер недоступен. Проверьте, запущен ли бэкенд.');
+    throw new ApiError(0, 'Сервис недоступен. Попробуйте позже.');
   }
 
   synchronizeSchoolTime(response.headers.get('X-School-Time'));
@@ -83,7 +83,7 @@ export async function api<T>(method: string, path: string, body?: unknown): Prom
     try {
       data = await response.json();
     } catch {
-      throw new ApiError(response.status, 'Сервер вернул неожиданный ответ');
+      throw new ApiError(response.status, 'Не удалось обработать ответ.');
     }
   }
 

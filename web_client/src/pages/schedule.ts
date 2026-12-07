@@ -13,12 +13,6 @@ import type { Absence, Account, AttendanceView, Car, Classroom, Instructor, Less
 
 const MESSAGE = 'sched-message';
 
-const LEAD: Record<string, string> = {
-  admin: 'Запись на теорию и вождение, переносы, отмена и посещаемость. Сервер сам следит, чтобы инструктор, автомобиль и кабинет не были заняты дважды.',
-  instructor: 'Ваши занятия. После окончания занятия отметьте, кто на нём был.',
-  student: 'Ваше расписание. На вождение можно записаться самому; перенести или отменить его можно не позднее чем за 4 часа до начала.',
-};
-
 let instructors: Instructor[] = [];
 let cars: Car[] = [];
 let groups: StudyGroup[] = [];
@@ -301,7 +295,6 @@ export async function loadSchedule(account: Account | null): Promise<void> {
   openForm('');
 
   const admin = account.role === 'admin';
-  text('sched-lead', LEAD[account.role]);
   show('sched-book-form', admin || account.role === 'student');
   show('sched-kind-field', admin);
   show('sched-absences-card', account.role === 'instructor');

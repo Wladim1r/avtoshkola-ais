@@ -25,7 +25,6 @@
       <!-- Заявка на обучение: страница открыта всем -->
       <section class="page" id="page-apply" hidden>
         <h2 class="page__title">Заявка на обучение</h2>
-        <p class="lead">Заполните форму, и заявка сразу попадёт к администратору автошколы. Поля со звёздочкой обязательны.</p>
         <p class="message" id="apply-message" hidden></p>
 
         <form class="card" id="apply-form" novalidate>
@@ -69,7 +68,6 @@
               </div>
             </div>
           </div>
-          <p class="hint">На почту придут уведомления о статусе заявки и расписании.</p>
           <div class="actions">
             <button type="submit" class="button button--primary">Отправить заявку</button>
           </div>
@@ -90,7 +88,7 @@
       <!-- Вход и смена пароля -->
       <section class="page" id="page-login" hidden>
         <h2 class="page__title">Вход в систему</h2>
-        <p class="lead">Учётные записи создаёт администратор: сотрудникам — в разделе «Администрирование», ученику — при зачислении.</p>
+        <p class="lead">Ученики получают логин и временный пароль при зачислении.</p>
         <p class="message" id="login-message" hidden></p>
         <p class="card" id="login-already" hidden></p>
 
@@ -129,7 +127,7 @@
       <!-- Заявки: только администратор -->
       <section class="page" id="page-applications" hidden>
         <h2 class="page__title">Заявки</h2>
-        <p class="lead">Проверка документов и личные дела. Изменения внесаются в рабочее время администратора: пн–пт с 9:00 до 18:00.</p>
+        <p class="lead">Изменения доступны пн–пт с 9:00 до 18:00.</p>
         <p class="message" id="apps-message" hidden></p>
 
         <div class="card">
@@ -216,7 +214,6 @@
       <!-- Договоры и зачисление: только администратор -->
       <section class="page" id="page-contracts" hidden>
         <h2 class="page__title">Договоры и зачисление</h2>
-        <p class="lead">Договор оформляют по заявке, допущенной к договору. Силу он получает после загрузки скана подписанного бумажного договора.</p>
         <p class="message" id="contracts-message" hidden></p>
 
         <form class="card" id="contracts-new-form">
@@ -312,7 +309,6 @@
 
           <form id="contracts-enroll-form" hidden>
             <h4>Зачисление ученика</h4>
-            <p class="hint">Для ученика создаётся учётная запись. Пароль временный: при первом входе ученик его сменит.</p>
             <div class="form-grid">
               <div class="field">
                 <label for="contracts-enroll-login">Логин</label>
@@ -377,7 +373,7 @@
                 <input id="contracts-terminate-file" type="file" accept="application/pdf,image/png,image/jpeg" required />
               </div>
             </div>
-            <p class="hint">Реквизиты возврата нужны, если по расчёту сервера ученику возвращается часть оплаты.</p>
+            <p class="hint">При возврате оплаты укажите реквизиты.</p>
             <div class="actions">
               <button type="submit" class="button button--danger">Расторгнуть договор</button>
             </div>
@@ -388,7 +384,6 @@
       <!-- Расписание: администратор, инструктор, ученик -->
       <section class="page" id="page-schedule" hidden>
         <h2 class="page__title">Расписание занятий</h2>
-        <p class="lead" id="sched-lead"></p>
         <p class="message" id="sched-message" hidden></p>
 
         <form class="card" id="sched-book-form">
@@ -439,7 +434,7 @@
               </select>
             </div>
           </div>
-          <p class="hint">Занятия проходят пн–пт с 8:00 до 20:00 и в субботу с 9:00 до 16:00. Академический час вождения длится 60 минут, теории — 45 минут.</p>
+          <p class="hint">Занятия проходят пн–пт с 8:00 до 20:00 и в субботу с 9:00 до 16:00. Академический час вождения длится 60 минут, теории — 45 минут. Перенос и отмена — не позднее чем за 4 часа до начала.</p>
           <div class="actions">
             <button type="button" class="button" id="sched-find-slots">Подобрать свободное время</button>
             <button type="submit" class="button button--primary">Записаться</button>
@@ -535,7 +530,6 @@
       <!-- Ресурсы и группы: только администратор -->
       <section class="page" id="page-reference" hidden>
         <h2 class="page__title">Ресурсы и группы</h2>
-        <p class="lead">Справочники автошколы и учебные группы. Для изменения записи нажмите «Изменить» в строке таблицы.</p>
         <p class="message" id="ref-message" hidden></p>
 
         <div class="card">
@@ -745,7 +739,6 @@
       <!-- Успеваемость и экзамены: администратор и ученик -->
       <section class="page" id="page-progress" hidden>
         <h2 class="page__title">Успеваемость и экзамены</h2>
-        <p class="lead" id="progress-lead"></p>
         <p class="message" id="progress-message" hidden></p>
 
         <div class="card" id="progress-list-card">
@@ -802,7 +795,6 @@
       <!-- Документы: администратор и ученик -->
       <section class="page" id="page-documents" hidden>
         <h2 class="page__title">Документы</h2>
-        <p class="lead" id="docs-lead"></p>
         <p class="message" id="docs-message" hidden></p>
 
         <form class="card" id="docs-render-form">
@@ -882,7 +874,6 @@
       <!-- Отчёты: руководитель и администратор -->
       <section class="page" id="page-reports" hidden>
         <h2 class="page__title">Отчёты</h2>
-        <p class="lead">Показатели работы автошколы. Загрузка, выручка и воронка заявок считаются за выбранный период.</p>
         <p class="message" id="reports-message" hidden></p>
 
         <form class="card" id="reports-form">
@@ -920,7 +911,6 @@
       <!-- Администрирование: только администратор -->
       <section class="page" id="page-admin" hidden>
         <h2 class="page__title">Администрирование</h2>
-        <p class="lead">Учётные записи, запросы субъектов персональных данных и журнал действий сотрудников.</p>
         <p class="message" id="admin-message" hidden></p>
 
         <div class="card">
@@ -928,7 +918,7 @@
           <div id="admin-accounts"></div>
           <form id="admin-account-form">
             <h4>Новая учётная запись</h4>
-            <p class="hint">Учётная запись ученика создаётся автоматически при зачислении. Временный пароль — не меньше 12 символов.</p>
+            <p class="hint">Временный пароль — не меньше 12 символов.</p>
             <div class="form-grid">
               <div class="field">
                 <label for="admin-account-login">Логин</label>
@@ -1054,7 +1044,7 @@
       </section>
     </main>
 
-    <footer class="footer">АИС «Автошкола» — учебный проект по дисциплине «Основы программной инженерии»</footer>
+    <footer class="footer">АИС «Автошкола»</footer>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

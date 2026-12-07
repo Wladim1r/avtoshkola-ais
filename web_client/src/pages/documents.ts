@@ -119,7 +119,6 @@ export async function loadDocuments(account: Account | null): Promise<void> {
   if (!account) return;
 
   const admin = isAdmin();
-  text('docs-lead', admin ? 'Формирование документов по шаблонам из данных базы, подписание сканами и погашение.' : 'Документы вашего обучения: договор, приказ, справки.');
   show('docs-render-form', admin);
   show('docs-filter', admin);
   show('docs-card', false);

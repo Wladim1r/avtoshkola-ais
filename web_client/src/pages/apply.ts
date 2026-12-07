@@ -64,8 +64,7 @@ async function send(): Promise<void> {
     text('apply-result-number', application.number);
     text(
       'apply-result-end',
-      `Предварительная дата окончания обучения: ${ruDate(application.expected_end)}. ` +
-        'Группу уточнят при оформлении.',
+      `Предварительное окончание обучения: ${ruDate(application.expected_end)}.`,
     );
     putInto('apply-result-status', badge(APPLICATION_STATUS, application.status));
   } catch (error) {

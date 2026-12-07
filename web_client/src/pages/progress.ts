@@ -112,13 +112,11 @@ export async function loadProgress(account: Account | null): Promise<void> {
 
   if (account.role === 'student') {
     // Ученик видит только себя: таблица всех учеников ему не нужна.
-    text('progress-lead', 'Ваши часы обучения и результаты внутреннего экзамена.');
     show('progress-list-card', false);
     if (account.student_id) await openStudent(account.student_id);
     return;
   }
 
-  text('progress-lead', 'Часы учеников и внутренние экзамены. Свидетельство об окончании формируется на странице «Документы».');
   show('progress-list-card', true);
   show('progress-card', false);
   rows = await api<ProgressRow[]>('GET', '/reports/progress');
