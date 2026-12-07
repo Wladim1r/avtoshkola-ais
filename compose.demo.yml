@@ -61,10 +61,6 @@ services:
     ports: !override
       - 127.0.0.1:8125:8025
 
-  grafana:
-    ports: !override
-      - 127.0.0.1:3100:3000
-
   backup:
     profiles: [backup]
 
